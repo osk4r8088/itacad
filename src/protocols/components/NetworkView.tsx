@@ -1,3 +1,4 @@
+import { t as tr } from '../../i18n/lang';
 import { useEffect, useRef, useState } from 'react';
 import type { Exchange, Participant, Step } from '../../shared/schema';
 import { useReducedMotion } from '../../shared/hooks';
@@ -156,7 +157,7 @@ export function NetworkView({ exchange, step }: { exchange: Exchange; step: Step
 
   return (
     <div className="network">
-      <svg ref={svgRef} viewBox={viewBox} role="img" aria-label={`${byId.get(step.from)!.label} sends ${label} to ${byId.get(step.to)!.label}`}>
+      <svg ref={svgRef} viewBox={viewBox} role="img" aria-label={tr('{from} sends {what} to {to}', { from: byId.get(step.from)!.label, what: label, to: byId.get(step.to)!.label })}>
         <defs>
           <pattern id="net-grid" width={GRID.w} height={GRID.h} patternUnits="userSpaceOnUse" patternTransform={`translate(${PAD_X} ${padTop})`}>
             <path d={`M0 0 L${GRID.w} ${GRID.h} M${GRID.w} 0 L0 ${GRID.h}`} className="grid-line" />

@@ -1420,6 +1420,14 @@ main {
   color: var(--text);
   border-bottom-color: var(--accent);
 }
+.lang-switch {
+  align-self: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.lang-switch:hover {
+  color: var(--text);
+}
 .index h1 {
   font-size: 1.4rem;
   margin: 0.5rem 0 1rem;
@@ -3848,6 +3856,7 @@ table.compare tbody th {
     width: 100%;
     margin-left: 0;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
   .search-button-label,

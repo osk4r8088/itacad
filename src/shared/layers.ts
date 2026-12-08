@@ -1,3 +1,4 @@
+import { lang } from '../i18n/lang';
 import type { OsiLayer, Source, TcpIpLayer } from './schema';
 
 export const OSI_SOURCE: Source = { spec: 'ISO/IEC 7498-1:1994', note: 'OSI Basic Reference Model' };
@@ -58,3 +59,11 @@ export const TCPIP_LAYERS: Record<TcpIpLayer, { name: string; osi: OsiLayer[]; a
 };
 
 export const TCPIP_ORDER: TcpIpLayer[] = ['application', 'transport', 'internet', 'link'];
+
+// German layer names. They are kept here rather than in the UI dictionary because the English
+// names collide with other UI words ("Network" is also the network view).
+const OSI_DE: Record<OsiLayer, string> = { 7: 'Anwendung', 6: 'Darstellung', 5: 'Sitzung', 4: 'Transport', 3: 'Vermittlung', 2: 'Sicherung', 1: 'Bitübertragung' };
+const TCPIP_DE: Record<TcpIpLayer, string> = { application: 'Anwendung', transport: 'Transport', internet: 'Internet', link: 'Netzzugang' };
+
+export const osiName = (n: OsiLayer): string => (lang() === 'de' ? OSI_DE[n] : OSI_LAYERS[n].name);
+export const tcpipName = (l: TcpIpLayer): string => (lang() === 'de' ? TCPIP_DE[l] : TCPIP_LAYERS[l].name);

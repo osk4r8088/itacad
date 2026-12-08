@@ -1,5 +1,6 @@
+import { t } from '../../i18n/lang';
 import type { Exchange, OsiLayer, Step } from '../../shared/schema';
-import { OSI_LAYERS } from '../../shared/layers';
+import { osiName } from '../../shared/layers';
 import type { Selection } from '../../shared/components/PacketView';
 import { useMemo } from 'react';
 import { MATCHER } from '../../basics/terms/matcher';
@@ -10,7 +11,7 @@ import { SourceLink } from '../../shared/components/SourceList';
 /** OSI layers carried in the first capture of a step, as "1 Physical", "2 Data Link", ... */
 function osiLayers(step: Step): string[] {
   const present = new Set(step.captures[0].layers.flatMap((l) => l.def.osi));
-  return ([1, 2, 3, 4, 5, 6, 7] as OsiLayer[]).filter((o) => present.has(o)).map((o) => `${o} ${OSI_LAYERS[o].name}`);
+  return ([1, 2, 3, 4, 5, 6, 7] as OsiLayer[]).filter((o) => present.has(o)).map((o) => `${o} ${osiName(o)}`);
 }
 
 /** For exchanges that chain protocols: every fact learned so far, the new ones marked, the rest still unknown. */
@@ -27,14 +28,14 @@ function KnownSoFar({ exchange, index }: { exchange: Exchange; index: number }) 
   if (facts.size === 0) return null;
   return (
     <div className="known">
-      <h3>Known so far</h3>
+      <h3>{t('Known so far')}</h3>
       <dl>
         {[...facts].map(([label, f]) => (
           <div key={label} className={f.value === undefined ? 'unknown' : f.at === index ? (f.changes > 0 ? 'new changed' : 'new') : ''}>
             <dt>{label}</dt>
             <dd className="mono">
-              {f.value ?? 'not yet known'}
-              {f.value !== undefined && f.at === index && f.changes > 0 && <span className="changed-tag"> (changed)</span>}
+              {f.value ?? t('not yet known')}
+              {f.value !== undefined && f.at === index && f.changes > 0 && <span className="changed-tag"> ({t('changed')})</span>}
             </dd>
           </div>
         ))}
@@ -66,31 +67,31 @@ export function StepDetails({ exchange, step, index, page, onSelectField }: Prop
   return (
     <div className="step-details">
       <h2>
-        Step {index + 1}: {step.label}
+        {t('Step {n}: {label}', { n: index + 1, label: step.label })}
       </h2>
       <p className="muted">
-        {name(step.from)} to {name(step.to)}
+        {t('{from} to {to}', { from: name(step.from), to: name(step.to) })}
         {step.states && (
           <>
             {' '}
-            &middot; state after this step:{' '}
+            &middot; {t('state after this step:')}{' '}
             {Object.entries(step.states)
               .map(([id, s]) => `${name(id)} ${s}`)
               .join(', ')}
           </>
         )}
       </p>
-      <p className="muted osi-line">OSI layers: {osiLayers(step).join(', ')}</p>
+      <p className="muted osi-line">{t('OSI layers:')} {osiLayers(step).join(', ')}</p>
       <KnownSoFar exchange={exchange} index={index} />
 
-      <h3>In this step</h3>
+      <h3>{t('In this step')}</h3>
       <LinkedProse paragraphs={linked.what} />
-      <h3>Why it works this way</h3>
+      <h3>{t('Why it works this way')}</h3>
       <LinkedProse paragraphs={linked.why} />
 
       {d.keyFields.length > 0 && (
         <>
-          <h3>Fields that matter</h3>
+          <h3>{t('Fields that matter')}</h3>
           <ul className="key-fields">
             {d.keyFields.map((k) => (
               <li key={`${k.layer}.${k.field}`}>
@@ -105,25 +106,25 @@ export function StepDetails({ exchange, step, index, page, onSelectField }: Prop
 
       {d.typical && (
         <>
-          <h3>Typical values</h3>
+          <h3>{t('Typical values')}</h3>
           <LinkedProse paragraphs={linked.typical!} />
         </>
       )}
       {d.wrong && (
         <>
-          <h3>What can go wrong</h3>
+          <h3>{t('What can go wrong')}</h3>
           <LinkedProse paragraphs={linked.wrong!} />
         </>
       )}
       {d.insight && (
         <div className="insight">
-          <h3>Insight</h3>
+          <h3>{t('Insight')}</h3>
           <LinkedProse paragraphs={linked.insight!} />
         </div>
       )}
 
       <p className="step-sources muted">
-        Sources:{' '}
+        {t('Sources:')}{' '}
         {step.sources.map((s, i) => (
           <span key={i}>
             {i > 0 && ', '}

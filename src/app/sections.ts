@@ -51,7 +51,9 @@ export const SECTIONS: SiteSection[] = [
     label: 'Basics',
     title: 'Basics & Concepts',
     about: 'The building blocks of IT explained from zero, from hardware and operating systems to security and databases.',
-    href: href.basics,
+    get href() {
+      return href.basics;
+    },
     count: () => readyTopics().length,
     unit: 'topics',
     highlights: () => ['cpu', 'memory', 'network-devices'].map(topic),
@@ -61,7 +63,9 @@ export const SECTIONS: SiteSection[] = [
     label: 'Protocols',
     title: 'Protocols',
     about: 'Follow a real exchange message by message and open every packet down to its header fields.',
-    href: href.protocols,
+    get href() {
+      return href.protocols;
+    },
     count: () => CATALOG.length,
     unit: 'protocols',
     highlights: () => ['tcp', 'dns', 'tls'].map(protocol),
@@ -71,7 +75,9 @@ export const SECTIONS: SiteSection[] = [
     label: 'Tools',
     title: SECTION_INFO.use.title,
     about: SECTION_INFO.use.about,
-    href: href.tools,
+    get href() {
+      return href.tools;
+    },
     count: () => ready(toolsFor('use')).length,
     unit: 'tools',
     highlights: () => ['subnet', 'decoder', 'vlsm'].map(tool),
@@ -81,7 +87,9 @@ export const SECTIONS: SiteSection[] = [
     label: 'Explore',
     title: SECTION_INFO.understand.title,
     about: SECTION_INFO.understand.about,
-    href: href.explore,
+    get href() {
+      return href.explore;
+    },
     count: () => ready(toolsFor('understand')).length,
     unit: 'models and references',
     highlights: () => ['tcp-states', 'raid', 'dns-records'].map(tool),
@@ -91,7 +99,9 @@ export const SECTIONS: SiteSection[] = [
     label: 'Learn',
     title: 'Learn',
     about: 'Lessons that tie the topics together, from the layer models to a complete page load, attacks and their defenses, with a quiz for each.',
-    href: href.learn,
+    get href() {
+      return href.learn;
+    },
     count: () => ready(LESSONS).length,
     unit: 'lessons',
     highlights: () => ['layers', 'url-to-page', 'arp-spoofing'].map(lesson),

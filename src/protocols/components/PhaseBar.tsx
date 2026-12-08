@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import type { Exchange } from '../../shared/schema';
 import { href } from '../../app/router';
 
@@ -9,7 +10,7 @@ export function PhaseBar({ exchange, index, onGo }: { exchange: Exchange; index:
   const currentIndex = phases.findIndex((p) => p.id === current);
   const phase = phases[currentIndex];
   return (
-    <nav className="phase-bar" aria-label="Phases">
+    <nav className="phase-bar" aria-label={t('Phases')}>
       <ol>
         {phases.map((p, i) => (
           <li key={p.id} className={i < currentIndex ? 'done' : i === currentIndex ? 'current' : ''}>
@@ -25,7 +26,7 @@ export function PhaseBar({ exchange, index, onGo }: { exchange: Exchange; index:
           {phase.deepDive && (
             <>
               {' '}
-              <a href={href.exchange(phase.deepDive)}>Deep dive</a>
+              <a href={href.exchange(phase.deepDive)}>{t('Deep dive')}</a>
             </>
           )}
         </p>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { localize, setLangFromHash, splitLang } from '../i18n/lang';
 
 /**
  * Hash routes work on any static host:
@@ -14,6 +15,7 @@ import { useEffect, useState } from 'react';
  *   #/basics/<category>/<topic>/term/<term>  a topic with one of its key terms highlighted
  *   #/basics/glossary      all key terms
  * Links of the old form #/tcp/3 redirect to #/protocols/tcp/3.
+ * German pages carry the prefix #/de, as in #/de/protocols/tcp/3.
  */
 /** A header, and optionally one of its fields, to select in the packet view of a step. */
 export interface Select {
@@ -40,23 +42,24 @@ export type Route =
   | { page: 'glossary' }
   | { page: 'redirect'; to: string };
 
+// Every link gets the language prefix of the current page (see i18n/lang.ts).
 export const href = {
-  home: '#/',
-  protocols: '#/protocols',
-  exchange: (id: string, step = 1, select?: Select) => `#/protocols/${id}/${step}${selectPath(select)}`,
-  tools: '#/tools',
-  tool: (id: string) => `#/tools/${id}`,
-  explore: '#/explore',
-  explorer: (id: string) => `#/explore/${id}`,
-  learn: '#/learn',
-  lesson: (id: string, step?: number, select?: Select) => (step ? `#/learn/${id}/${step}${selectPath(select)}` : `#/learn/${id}`),
-  quizzes: '#/learn/quizzes',
-  quiz: (id: string) => `#/learn/quizzes/${id}`,
-  basics: '#/basics',
-  category: (id: string) => `#/basics/${id}`,
-  topic: (category: string, id: string) => `#/basics/${category}/${id}`,
-  term: (category: string, topic: string, slug: string) => `#/basics/${category}/${topic}/term/${slug}`,
-  glossary: '#/basics/glossary',
+  get home() { return localize('#/'); },
+  get protocols() { return localize('#/protocols'); },
+  exchange: (id: string, step = 1, select?: Select) => localize(`#/protocols/${id}/${step}${selectPath(select)}`),
+  get tools() { return localize('#/tools'); },
+  tool: (id: string) => localize(`#/tools/${id}`),
+  get explore() { return localize('#/explore'); },
+  explorer: (id: string) => localize(`#/explore/${id}`),
+  get learn() { return localize('#/learn'); },
+  lesson: (id: string, step?: number, select?: Select) => localize(step ? `#/learn/${id}/${step}${selectPath(select)}` : `#/learn/${id}`),
+  get quizzes() { return localize('#/learn/quizzes'); },
+  quiz: (id: string) => localize(`#/learn/quizzes/${id}`),
+  get basics() { return localize('#/basics'); },
+  category: (id: string) => localize(`#/basics/${id}`),
+  topic: (category: string, id: string) => localize(`#/basics/${category}/${id}`),
+  term: (category: string, topic: string, slug: string) => localize(`#/basics/${category}/${topic}/term/${slug}`),
+  get glossary() { return localize('#/basics/glossary'); },
 };
 
 function stepOf(value: string | undefined): number {
@@ -65,7 +68,8 @@ function stepOf(value: string | undefined): number {
 }
 
 export function parseRoute(hash: string): Route {
-  const [section, id, rest, layer, field] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const { lang, hash: rest0 } = splitLang(hash);
+  const [section, id, rest, layer, field] = rest0.replace(/^#\/?/, '').split('/').filter(Boolean);
   const select = layer ? { select: { layer, ...(field ? { field } : {}) } } : {};
   switch (section) {
     case undefined:
@@ -85,14 +89,20 @@ export function parseRoute(hash: string): Route {
       return id ? { page: 'category', id } : { page: 'basics' };
     default:
       // Old links: #/tcp/3 meant step 3 of TCP.
-      return { page: 'redirect', to: href.exchange(section, stepOf(id)) };
+      return { page: 'redirect', to: localize(`#/protocols/${section}/${stepOf(id)}`, lang) };
   }
 }
 
 export function useHashRoute(): Route {
-  const [route, setRoute] = useState(() => parseRoute(window.location.hash));
+  const [route, setRoute] = useState(() => {
+    setLangFromHash(window.location.hash);
+    return parseRoute(window.location.hash);
+  });
   useEffect(() => {
-    const onChange = () => setRoute(parseRoute(window.location.hash));
+    const onChange = () => {
+      setLangFromHash(window.location.hash);
+      setRoute(parseRoute(window.location.hash));
+    };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);

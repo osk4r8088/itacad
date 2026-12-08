@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Exchange } from '../../shared/schema';
 import { href, replaceHash } from '../../app/router';
@@ -13,6 +14,7 @@ import { LinkedProse, LinkedText } from '../../basics/terms/LinkedText';
 import { FlowTable } from './FlowTable';
 import { ProtocolSwitcher } from './ProtocolSwitcher';
 import { SearchButton } from '../../search/SearchButton';
+import { LangSwitch, UntranslatedNote } from '../../i18n/LangSwitch';
 import { PhaseBar } from './PhaseBar';
 import { SITE_NAME } from '../../shared/hub';
 import { hasQuiz } from '../../quizzes/catalog';
@@ -119,24 +121,25 @@ export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, sel
             {crumb ?? <ProtocolSwitcher currentId={exchange.id} currentTitle={exchange.title} />}
           </span>
           <details className="about">
-            <summary>About this exchange</summary>
+            <summary>{t('About this exchange')}</summary>
             <div className="about-pop">
               <ReadFirst entry={entry ?? { protocol: exchange.id }} />
               <p className="scenario">
                 <LinkedText segments={about.scenario} />
               </p>
               <LinkedProse paragraphs={about.intro} />
-              <h2>Sources</h2>
+              <h2>{t('Sources')}</h2>
               <SourceList sources={exchange.sources} />
             </div>
           </details>
           {hasQuiz(exchange.id) && (
             <a className="quiz-link" href={href.quiz(exchange.id)}>
-              Quiz
+              {t('Quiz')}
             </a>
           )}
           {level && <LevelBadge level={level} />}
           <SearchButton />
+          <LangSwitch />
         </div>
         <StepControls
         index={index}
@@ -153,16 +156,17 @@ export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, sel
         }}
         />
       </header>
+      <UntranslatedNote />
 
       {exchange.phases && <PhaseBar exchange={exchange} index={index} onGo={(i) => (setPlaying(false), goTo(i))} />}
 
       <div className="row-top">
-        <section className="panel area-network" aria-label="Network view">
-          <h2>Network</h2>
+        <section className="panel area-network" aria-label={t('Network view')}>
+          <h2>{t('Network')}</h2>
           <NetworkView exchange={exchange} step={step} />
         </section>
-        <section className="panel area-flow" aria-label="Packet flow">
-          <h2>Packet flow</h2>
+        <section className="panel area-flow" aria-label={t('Packet flow')}>
+          <h2>{t('Packet flow')}</h2>
           <FlowTable
             exchange={exchange}
             index={index}
@@ -175,11 +179,11 @@ export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, sel
       </div>
 
       <div className="row-bottom">
-        <section className="panel area-seq" aria-label="Sequence view">
-          <h2>Sequence</h2>
+        <section className="panel area-seq" aria-label={t('Sequence view')}>
+          <h2>{t('Sequence')}</h2>
           <SequenceView exchange={exchange} index={index} onSelect={goTo} />
         </section>
-        <section className="panel area-details" aria-label="Step details">
+        <section className="panel area-details" aria-label={t('Step details')}>
           <StepDetails
             exchange={exchange}
             step={step}
@@ -191,8 +195,8 @@ export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, sel
             }}
           />
         </section>
-        <section className="panel area-packet" id="packet" aria-label="Packet view">
-          <h2>Packet</h2>
+        <section className="panel area-packet" id="packet" aria-label={t('Packet view')}>
+          <h2>{t('Packet')}</h2>
           <PacketView exchange={exchange} step={step} capture={capture} onLink={setLink} selection={selection} onSelect={setSelection} />
         </section>
       </div>

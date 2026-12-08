@@ -1,3 +1,4 @@
+import { localize, t } from '../i18n/lang';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { SearchDoc } from './schema';
 import { marks, prepare, search, snippet, type SearchIndex } from './search';
@@ -58,7 +59,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
 
   const open = (href: string) => {
     onClose();
-    window.location.hash = href;
+    window.location.hash = localize(href);
   };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -79,14 +80,14 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   };
 
   const typed = query.trim().length > 0;
-  const status = !typed ? '' : index === undefined ? 'Loading the index' : index === 'failed' ? 'The search index could not be loaded' : total === 0 ? 'No results' : `${total} ${total === 1 ? 'result' : 'results'}${total > flat.length ? `, the best ${flat.length} shown` : ''}`;
+  const status = !typed ? '' : index === undefined ? t('Loading the index') : index === 'failed' ? t('The search index could not be loaded') : total === 0 ? t('No results') : `${(total === 1 ? t('{n} result', { n: total }) : t('{n} results', { n: total }))}${total > flat.length ? t(', the best {n} shown', { n: flat.length }) : ''}`;
 
   let n = -1;
   return (
     <dialog
       ref={dialog}
       className="search-dialog"
-      aria-label="Search the site"
+      aria-label={t('Search the site')}
       onClose={onClose}
       onClick={(e) => {
         // A click on the backdrop lands on the dialog element itself.
@@ -97,12 +98,12 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
         <input
           type="search"
           role="combobox"
-          aria-label="Search"
+          aria-label={t('Search')}
           aria-expanded={flat.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={flat[active] ? optionId(active) : undefined}
-          placeholder="Protocols, fields, tools, terms"
+          placeholder={t('Protocols, fields, tools, terms')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKey}
@@ -111,24 +112,24 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
           autoFocus
         />
         <button type="button" className="search-close" onClick={onClose}>
-          Close
+          {t('Close')}
         </button>
       </div>
       <p className="search-status muted small" role="status">
         {status}
       </p>
-      <div className="search-results" id={listId} role="listbox" aria-label="Results" ref={list}>
+      <div className="search-results" id={listId} role="listbox" aria-label={t('Results')} ref={list}>
         {groups.map((g) => (
           <div key={g.kind} role="group" aria-labelledby={`${listId}-${g.kind}`} className="search-group">
             <h2 id={`${listId}-${g.kind}`}>
-              {g.label}
-              {g.total > g.hits.length && <span className="muted"> {g.hits.length} of {g.total}</span>}
+              {t(g.label)}
+              {g.total > g.hits.length && <span className="muted"> {t('{n} of {total}', { n: g.hits.length, total: g.total })}</span>}
             </h2>
             {g.hits.map((h) => {
               n += 1;
               const i = n;
               return (
-                <a key={i} id={optionId(i)} role="option" aria-selected={i === active} href={h.doc.href} tabIndex={-1} onClick={() => onClose()} onMouseMove={() => setActive(i)}>
+                <a key={i} id={optionId(i)} role="option" aria-selected={i === active} href={localize(h.doc.href)} tabIndex={-1} onClick={() => onClose()} onMouseMove={() => setActive(i)}>
                   <span className="search-title">
                     <Marked text={h.doc.title} query={query} />
                   </span>
@@ -146,7 +147,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
       </div>
       {!typed && (
         <p className="search-hint muted small">
-          Try{' '}
+          {t('Try')}{' '}
           {EXAMPLES.map((ex, i) => (
             <span key={ex}>
               {i > 0 && ', '}
@@ -155,7 +156,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
               </button>
             </span>
           ))}
-          . Arrow keys choose a result, Enter opens it, Escape closes.
+          . {t('Arrow keys choose a result, Enter opens it, Escape closes.')}
         </p>
       )}
     </dialog>

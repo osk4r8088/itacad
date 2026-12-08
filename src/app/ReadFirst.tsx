@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import type { EntryRef } from '../shared/refs';
 import { LevelBadge } from '../shared/components/LevelBadge';
 import { resolveRef } from './entries';
@@ -13,11 +14,11 @@ export function ReadFirst({ entry, className = 'read-first' }: { entry: EntryRef
       {prereqs.length > 0 && (
         <span>
           {' '}
-          Read first:{' '}
+          {t('Read first:')}{' '}
           {prereqs.map((p, i) => (
             <span key={p.href}>
               {i > 0 && ', '}
-              {p.planned ? <span className="muted">{p.title} (planned)</span> : <a href={p.href}>{p.title}</a>}
+              {p.planned ? <span className="muted">{p.title} ({t('planned')})</span> : <a href={p.href}>{p.title}</a>}
             </span>
           ))}
         </span>

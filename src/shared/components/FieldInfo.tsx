@@ -1,5 +1,6 @@
+import { t } from '../../i18n/lang';
 import type { LayerInstance, StructInstance } from '../schema';
-import { OSI_LAYERS, TCPIP_LAYERS } from '../layers';
+import { osiName, tcpipName } from '../layers';
 import { byteRange, segments } from '../lib/layout';
 import { Prose } from './Prose';
 import { SourceLink, SourceList } from './SourceList';
@@ -62,45 +63,45 @@ export function FieldInfo({ inst, fieldId, onClose }: { inst: LayerInstance; fie
   const seg = segments(inst, 0).find((s) => s.id === fieldId);
   if (!seg || !seg.field || !seg.value) return null;
   const { field, value } = seg;
-  const size = value.bits % 8 === 0 ? `${value.bits} bits (${value.bits / 8} octets)` : `${value.bits} bits`;
+  const size = value.bits % 8 === 0 ? t('{bits} bits ({octets} octets)', { bits: value.bits, octets: value.bits / 8 }) : t('{bits} bits', { bits: value.bits });
 
   return (
     <div className="info">
       <div className="info-head">
         <h3>{field.name}</h3>
         <button type="button" className="link-button" onClick={onClose}>
-          About the {inst.def.short} layer
+          {t('About the {name} layer', { name: inst.def.short })}
         </button>
       </div>
       <dl className="facts">
-        <dt>Value</dt>
+        <dt>{t('Value')}</dt>
         <dd className="mono value">{value.display}</dd>
-        <dt>Size</dt>
+        <dt>{t('Size')}</dt>
         <dd>
           {size}
-          {field.bits === 'variable' && ' in this packet (variable)'}
+          {field.bits === 'variable' && ` ${t('in this packet (variable)')}`}
         </dd>
-        <dt>Position</dt>
+        <dt>{t('Position')}</dt>
         <dd>
-          {seg.inTrailer ? 'trailer, ' : ''}bit {seg.start} (octet {Math.floor(seg.start / 8)}
-          {seg.start % 8 ? `, bit ${seg.start % 8} within it` : ''})
+          {(seg.inTrailer ? t('trailer, bit {bit} (octet {octet}', { bit: seg.start, octet: Math.floor(seg.start / 8) }) : t('bit {bit} (octet {octet}', { bit: seg.start, octet: Math.floor(seg.start / 8) }))}
+          {seg.start % 8 ? t(', bit {n} within it', { n: seg.start % 8 }) : ''})
         </dd>
       </dl>
       {value.note && <p className="note">{value.note}</p>}
       {value.unverified && (
         <p className="unverified-note">
-          <strong>Not verified:</strong> {value.unverified}
+          <strong>{t('Not verified:')}</strong> {value.unverified}
         </p>
       )}
       <Prose text={field.about} />
       {field.source && (
         <p className="small muted">
-          Source: <SourceLink source={field.source} />
+          {t('Source:')} <SourceLink source={field.source} />
         </p>
       )}
       {value.items && (
         <>
-          <h4>Contents</h4>
+          <h4>{t('Contents')}</h4>
           <ol className="options">
             {value.items.map((it, i) => (
               <OptionCard key={i} item={it} />
@@ -111,7 +112,7 @@ export function FieldInfo({ inst, fieldId, onClose }: { inst: LayerInstance; fie
       <HexDump
         bytes={seg.inTrailer ? inst.trailerBytes! : inst.bytes}
         highlight={byteRange(seg)}
-        label={`${seg.inTrailer ? 'Trailer' : 'Header'} octets, highlighted: octets containing this field`}
+        label={(seg.inTrailer ? t('Trailer octets, highlighted: octets containing this field') : t('Header octets, highlighted: octets containing this field'))}
       />
     </div>
   );
@@ -124,18 +125,18 @@ export function LayerInfo({ layer }: { layer: LayerInstance }) {
     <div className="info">
       <h3>{def.name}</h3>
       <p className="muted small">
-        OSI layer {osi.join(' and ')} ({osi.map((o) => OSI_LAYERS[o].name).join(', ')}) &middot; TCP/IP: {TCPIP_LAYERS[def.tcpip].name} layer
+        {t('OSI layer {n} ({names})', { n: osi.join(t(' and ')), names: osi.map(osiName).join(', ') })} &middot; {t('TCP/IP: {name} layer', { name: tcpipName(def.tcpip) })}
       </p>
       <Prose text={def.about} />
       {def.osiNote && (
         <p className="note">
-          <strong>Layer mapping:</strong> {def.osiNote}
+          <strong>{t('Layer mapping:')}</strong> {def.osiNote}
         </p>
       )}
-      <p className="muted small">Click a field in the diagram for details.</p>
+      <p className="muted small">{t('Click a field in the diagram for details.')}</p>
       <SourceList sources={def.sources} />
-      <HexDump bytes={layer.bytes} label={`Header octets (${layer.bytes.length})`} />
-      {layer.trailerBytes && layer.trailerBytes.length > 0 && <HexDump bytes={layer.trailerBytes} label={`Trailer octets (${layer.trailerBytes.length})`} />}
+      <HexDump bytes={layer.bytes} label={t('Header octets ({n})', { n: layer.bytes.length })} />
+      {layer.trailerBytes && layer.trailerBytes.length > 0 && <HexDump bytes={layer.trailerBytes} label={t('Trailer octets ({n})', { n: layer.trailerBytes.length })} />}
     </div>
   );
 }

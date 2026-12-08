@@ -1,3 +1,4 @@
+import { lang, t } from '../i18n/lang';
 import { useSyncExternalStore } from 'react';
 import type { EntryRef } from './refs';
 
@@ -166,11 +167,11 @@ export const useProgress = (): Progress => useSyncExternalStore(progress.subscri
 
 /** "17 Nov 2026", the same on every system. */
 export const formatDay = (at: number): string =>
-  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  new Date(at).toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** "last 3 of 5 on 17 Nov 2026, best 5 of 5" */
 export function describeQuiz(entry: { last: QuizResult; best: QuizResult }): string {
   const { last, best } = entry;
-  const base = `last ${last.score} of ${last.total} on ${formatDay(last.at)}`;
-  return best === last || (best.score === last.score && best.total === last.total) ? base : `${base}, best ${best.score} of ${best.total}`;
+  const base = t('last {score} of {total} on {day}', { score: last.score, total: last.total, day: formatDay(last.at) });
+  return best === last || (best.score === last.score && best.total === last.total) ? base : t('{base}, best {score} of {total}', { base, score: best.score, total: best.total });
 }

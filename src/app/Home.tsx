@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import { useState } from 'react';
 import { SECTIONS } from './sections';
 import { PATHS, resolveRef } from './entries';
@@ -11,15 +12,15 @@ export function Home() {
   return (
     <div className="index home">
       <p className="lead">
-        A visual guide to how computers and networks work, from the parts inside a machine to every field of a packet header.
+        {t('A visual guide to how computers and networks work, from the parts inside a machine to every field of a packet header.')}
       </p>
 
       <section className="start-here" aria-labelledby="h-start">
-        <h2 id="h-start">Start here: pick your level</h2>
-        <div className="level-filter" role="group" aria-label="Your level">
+        <h2 id="h-start">{t('Start here: pick your level')}</h2>
+        <div className="level-filter" role="group" aria-label={t('Your level')}>
           {([1, 2, 3] as Level[]).map((l) => (
             <button key={l} type="button" className="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
-              {l} {LEVELS[l].name}
+              {l} {t(LEVELS[l].name)}
             </button>
           ))}
         </div>
@@ -40,15 +41,15 @@ export function Home() {
         <ProgressNote />
       </section>
 
-      <ul className="section-tiles" aria-label="Sections">
+      <ul className="section-tiles" aria-label={t('Sections')}>
         {SECTIONS.map((s) => (
           <li key={s.id}>
             <section className="section-tile" aria-labelledby={`tile-${s.id}`}>
               <h2 id={`tile-${s.id}`}>
-                <a href={s.href}>{s.title}</a>
+                <a href={s.href}>{t(s.title)}</a>
               </h2>
-              <p>{s.about}</p>
-              <ul className="tile-highlights" aria-label={`Highlights in ${s.title}`}>
+              <p>{t(s.about)}</p>
+              <ul className="tile-highlights" aria-label={t('Highlights in {section}', { section: t(s.title) })}>
                 {s.highlights().map((h) => (
                   <li key={h.href}>
                     <a href={h.href}>{h.title}</a>
@@ -56,7 +57,7 @@ export function Home() {
                 ))}
               </ul>
               <a className="tile-all" href={s.href}>
-                All {s.count()} {s.unit}
+                {t('All {n} {unit}', { n: s.count(), unit: t(s.unit) })}
               </a>
             </section>
           </li>

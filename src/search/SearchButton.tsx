@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
 // The dialog, the ranking and the index load when the search is opened for the first time.
@@ -30,12 +31,12 @@ export function SearchButton() {
 
   return (
     <>
-      <button ref={button} type="button" className="search-button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="/" title="Search the site (shortcut: /)">
+      <button ref={button} type="button" className="search-button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="/" title={t('Search the site (shortcut: /)')}>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
           <path d="M10 10l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
-        <span className="search-button-label">Search</span>
+        <span className="search-button-label">{t('Search')}</span>
         <kbd aria-hidden="true">/</kbd>
       </button>
       {open && (

@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import { useState } from 'react';
 import { ISSUES_URL, type HubEntry } from '../shared/hub';
 import type { Level } from '../shared/levels';
@@ -23,16 +24,16 @@ export function HubCards({ entries, link }: { entries: HubEntry[]; link: (id: st
                 <VisitedTag entry={{ entry: e.id }} />
               </a>
             ) : (
-              <a className="card planned" href={e.issue ? `${ISSUES_URL}/${e.issue}` : ISSUES_URL} title="Planned, opens the issue on GitHub">
+              <a className="card planned" href={e.issue ? `${ISSUES_URL}/${e.issue}` : ISSUES_URL} title={t('Planned, opens the issue on GitHub')}>
                 <strong>{e.title}</strong>
                 <span>{e.summary}</span>
-                <span className="tag">Planned{e.issue ? `, issue #${e.issue}` : ''}</span>
+                <span className="tag">{e.issue ? t('Planned, issue #{n}', { n: e.issue }) : t('Planned')}</span>
               </a>
             )}
           </li>
         ))}
       </ul>
-      {shown.length === 0 && <p className="muted">Nothing at this level here yet.</p>}
+      {shown.length === 0 && <p className="muted">{t('Nothing at this level here yet.')}</p>}
     </>
   );
 }

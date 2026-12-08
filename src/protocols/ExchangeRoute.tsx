@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import { useEffect, useState } from 'react';
 import type { Exchange } from '../shared/schema';
 import { findEntry } from './catalog';
@@ -50,12 +51,12 @@ export default function ExchangeRoute({ id, step, select }: { id: string; step: 
         {state.status === 'loading' && <p className="notice muted">Loading {findEntry(id)?.title ?? id}...</p>}
         {state.status === 'missing' && (
           <p className="notice">
-            Unknown protocol "{id}". <a href={href.protocols}>All protocols</a>.
+            {t('Unknown protocol "{id}".', { id })} <a href={href.protocols}>{t('All protocols')}</a>.
           </p>
         )}
         {state.status === 'failed' && (
           <p className="notice">
-            Could not load this protocol. Reload the page to try again, or go to <a href={href.protocols}>all protocols</a>.
+            {t('Could not load this protocol. Reload the page to try again, or go to')} <a href={href.protocols}>{t('all protocols')}</a>.
           </p>
         )}
       </main>

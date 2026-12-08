@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import { useEffect, useRef } from 'react';
 import type { Capture, Exchange, Step } from '../../shared/schema';
 import { layerKind } from '../../shared/components/PacketView';
@@ -42,7 +43,7 @@ export function FlowTable({ exchange, index, onSelect }: Props) {
 
   return (
     <div className="flow">
-      <ul className="flow-legend" aria-label="Legend">
+      <ul className="flow-legend" aria-label={t('Legend')}>
         {exchange.categories.map((c) => (
           <li key={c.id}>
             <span className={`dot cat-${c.color}`} aria-hidden="true" /> {c.label}
@@ -53,14 +54,14 @@ export function FlowTable({ exchange, index, onSelect }: Props) {
         <table className="flow-table">
           <thead>
             <tr>
-              <th scope="col">No.</th>
-              <th scope="col">Time</th>
-              <th scope="col">Source</th>
-              <th scope="col">Destination</th>
-              <th scope="col">Protocol</th>
-              <th scope="col">Info</th>
-              <th scope="col" className="num" title="Frame size from destination MAC address to FCS, without preamble. Packet analyzers usually show 4 octets less, because the network card strips the FCS.">
-                Size
+              <th scope="col">{t('No.')}</th>
+              <th scope="col">{t('Time')}</th>
+              <th scope="col">{t('Source')}</th>
+              <th scope="col">{t('Destination')}</th>
+              <th scope="col">{t('Protocol')}</th>
+              <th scope="col">{t('Info')}</th>
+              <th scope="col" className="num" title={t('Frame size from destination MAC address to FCS, without preamble. Packet analyzers usually show 4 octets less, because the network card strips the FCS.')}>
+                {t('Size')}
               </th>
             </tr>
           </thead>
@@ -75,7 +76,7 @@ export function FlowTable({ exchange, index, onSelect }: Props) {
                   aria-current={i === index ? 'step' : undefined}
                 >
                   <td>
-                    <button type="button" className={`step-dot cat-${color.get(s.category) ?? 'gray'}`} onClick={() => onSelect(i)} aria-label={`Go to step ${i + 1}`}>
+                    <button type="button" className={`step-dot cat-${color.get(s.category) ?? 'gray'}`} onClick={() => onSelect(i)} aria-label={t('Go to step {n}', { n: i + 1 })}>
                       {i + 1}
                     </button>
                   </td>

@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import { useCallback, useEffect, useState } from 'react';
 import type { Exchange } from '../shared/schema';
 import { pageTitle, type HubEntry } from '../shared/hub';
@@ -43,7 +44,7 @@ export default function LessonExchange({ entry, step, select }: { entry: HubEntr
         entry={{ entry: entry.id }}
         crumb={
           <span className="lesson-crumb">
-            <a href={href.learn}>Learn</a> / <strong>{entry.title}</strong>
+            <a href={href.learn}>{t('Learn')}</a> / <strong>{entry.title}</strong>
           </span>
         }
       />
@@ -56,10 +57,10 @@ export default function LessonExchange({ entry, step, select }: { entry: HubEntr
         <p className="notice muted">
           {exchange === 'failed' ? (
             <>
-              Could not load this lesson. Reload the page, or go back to <a href={href.learn}>all lessons</a>.
+              {t('Could not load this lesson. Reload the page, or go back to')} <a href={href.learn}>{t('all lessons')}</a>.
             </>
           ) : (
-            `Loading ${entry.title}...`
+            t('Loading {name}...', { name: entry.title })
           )}
         </p>
       </main>

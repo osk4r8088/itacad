@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import type { Exchange } from '../../shared/schema';
 
 const MARGIN = 98;
@@ -35,7 +36,7 @@ export function SequenceView({ exchange, index, onSelect }: Props) {
 
   return (
     <div className="sequence">
-      <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label="Sequence diagram, one arrow per step">
+      <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t('Sequence diagram, one arrow per step')}>
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" className="arrowhead" />
@@ -80,7 +81,7 @@ export function SequenceView({ exchange, index, onSelect }: Props) {
               role="button"
               tabIndex={0}
               aria-current={i === index ? 'step' : undefined}
-              aria-label={`Step ${i + 1}: ${s.label}`}
+              aria-label={t('Step {n}: {label}', { n: i + 1, label: s.label })}
               onClick={() => onSelect(i)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {

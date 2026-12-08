@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import type { StructInstance } from '../schema';
 import { ROW_BITS, rows, segments } from '../lib/layout';
 
@@ -13,7 +14,7 @@ interface Props {
 export function HeaderDiagram({ inst, payloadOctets, payloadName, selected, onSelect }: Props) {
   const grid = rows(segments(inst, payloadOctets));
   return (
-    <div className="diagram" role="group" aria-label={`${inst.def.name}, fields in 32-bit rows`}>
+    <div className="diagram" role="group" aria-label={t('{name}, fields in 32-bit rows', { name: inst.def.name })}>
       <div className="diagram-ruler" aria-hidden="true">
         {Array.from({ length: ROW_BITS }, (_, i) => (
           <span key={i}>{i % 8 === 0 || i === ROW_BITS - 1 ? i : ''}</span>
@@ -26,7 +27,7 @@ export function HeaderDiagram({ inst, payloadOctets, payloadName, selected, onSe
             if (c.seg.kind === 'payload') {
               return (
                 <div key={i} className="cell payload" style={style}>
-                  {payloadName ? `Payload: ${payloadName}` : 'Payload'}, {payloadOctets} octets (not to scale)
+                  {payloadName ? t('Payload: {name}', { name: payloadName }) : t('Payload')}, {t('{n} octets (not to scale)', { n: payloadOctets })}
                 </div>
               );
             }
@@ -48,8 +49,8 @@ export function HeaderDiagram({ inst, payloadOctets, payloadName, selected, onSe
                 className={`cell${selected === f.id ? ' selected' : ''}${narrow ? ' narrow' : ''}${vertical ? ' vertical' : ''}${v.unverified ? ' unverified' : ''}${!c.first ? ' cont' : ''}${c.seg.compact ? ' compact' : ''}`}
                 style={style}
                 onClick={() => onSelect(f.id)}
-                title={`${f.name} (${v.bits} bits): ${v.display}`}
-                aria-label={`${f.name}, ${v.bits} bits, value ${v.display}`}
+                title={t('{name} ({bits} bits): {value}', { name: f.name, bits: v.bits, value: v.display })}
+                aria-label={t('{name}, {bits} bits, value {value}', { name: f.name, bits: v.bits, value: v.display })}
                 aria-pressed={selected === f.id}
               >
                 <span className="cell-name">{c.first ? label : `${label} (cont.)`}</span>

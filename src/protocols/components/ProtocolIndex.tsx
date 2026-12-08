@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import { useState } from 'react';
 import { CATALOG, navGroups } from '../catalog';
 import { href } from '../../app/router';
@@ -15,7 +16,7 @@ export function ProtocolIndex() {
     .filter((g) => g.entries.length > 0);
   return (
     <div className="index">
-      <p className="lead">{sectionAbout('protocols')}</p>
+      <p className="lead">{t(sectionAbout('protocols'))}</p>
       <p>
         <VisitedCount entries={CATALOG.map((p) => ({ protocol: p.id }))} />
       </p>
@@ -23,7 +24,7 @@ export function ProtocolIndex() {
       <div className="layer-map">
         {groups.map((g) => (
           <section key={g.group} className="layer-row">
-            <h2>{g.group}</h2>
+            <h2>{t(g.group)}</h2>
             <ul className="cards">
               {g.entries.map((e) => (
                 <li key={e.title}>
@@ -37,7 +38,7 @@ export function ProtocolIndex() {
                   ) : (
                     <div className="card planned" aria-disabled="true">
                       <strong>{e.title}</strong>
-                      <span>Planned</span>
+                      <span>{t('Planned')}</span>
                     </div>
                   )}
                 </li>
@@ -46,7 +47,7 @@ export function ProtocolIndex() {
           </section>
         ))}
       </div>
-      <p className="muted small">Shortcut on protocol pages: press / to switch protocol, arrow keys to step.</p>
+      <p className="muted small">{t('Shortcut on protocol pages: press / to switch protocol, arrow keys to step.')}</p>
     </div>
   );
 }

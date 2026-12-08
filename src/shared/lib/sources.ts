@@ -1,9 +1,10 @@
+import { t } from '../../i18n/lang';
 import type { Source } from '../schema';
 
 export function sourceLabel(s: Source): string {
   const base = 'rfc' in s ? `RFC ${s.rfc}` : s.spec;
   // RFC sections are numbers ("section 3.2"); appendices and IEEE clauses carry their own word.
-  return s.section ? `${base}, ${'rfc' in s && /^\d/.test(s.section) ? 'section ' : ''}${s.section}` : base;
+  return s.section ? `${base}, ${'rfc' in s && /^\d/.test(s.section) ? `${t('section')} ` : ''}${s.section}` : base;
 }
 
 export function sourceUrl(s: Source): string | undefined {

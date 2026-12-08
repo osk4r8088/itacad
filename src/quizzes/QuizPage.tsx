@@ -1,10 +1,11 @@
+import { t } from '../i18n/lang';
 import { useEffect, useState } from 'react';
 import type { Exchange } from '../shared/schema';
 import type { Quiz, QuizQuestion } from './schema';
 import { QUIZZES } from './catalog';
 import { findEntry } from '../protocols/catalog';
 import { LESSONS } from '../learn/registry';
-import { OSI_LAYERS } from '../shared/layers';
+import { osiName } from '../shared/layers';
 import { href } from '../app/router';
 import { SourceList } from '../shared/components/SourceList';
 import { pageTitle } from '../shared/hub';
@@ -50,7 +51,7 @@ export default function QuizPage({ id }: { id: string }) {
     };
   }, [id]);
 
-  const title = state.status === 'ready' ? `${state.subject.title} quiz` : 'Quiz';
+  const title = state.status === 'ready' ? t('{name} quiz', { name: state.subject.title }) : t('Quiz');
   // The quiz belongs to the protocol or lesson it is about; its results are kept under that page.
   const ready = state.status === 'ready' ? state : undefined;
   const entry: EntryRef | undefined = ready && (ready.subject.kind === 'protocol' ? { protocol: id } : { entry: id });
@@ -64,11 +65,11 @@ export default function QuizPage({ id }: { id: string }) {
     document.title = pageTitle(title);
   }, [title]);
 
-  if (state.status === 'loading') return <p className="notice muted">Loading quiz...</p>;
+  if (state.status === 'loading') return <p className="notice muted">{t('Loading quiz...')}</p>;
   if (state.status !== 'ready')
     return (
       <p className="notice">
-        {state.status === 'missing' ? `There is no quiz for "${id}" yet.` : 'Could not load this quiz. Reload the page to try again.'} <a href={href.quizzes}>All quizzes</a>.
+        {state.status === 'missing' ? t('There is no quiz for "{id}" yet.', { id }) : t('Could not load this quiz. Reload the page to try again.')} <a href={href.quizzes}>{t('All quizzes')}</a>.
       </p>
     );
 
@@ -80,12 +81,12 @@ export default function QuizPage({ id }: { id: string }) {
   return (
     <div className="index quiz">
       <p className="back">
-        <a href={href.quizzes}>All quizzes</a>
+        <a href={href.quizzes}>{t('All quizzes')}</a>
       </p>
       <h1>{title}</h1>
       <p className="lead">
-        {total} questions about {subject.kind === 'protocol' ? 'the ' : 'the lesson '}
-        <a href={subject.href}>{subject.kind === 'protocol' ? `${subject.title} exchange` : subject.title}</a>. Each answer is explained, with a link to {subject.exchange ? 'the step' : 'the layer'} that shows it.
+        {subject.kind === 'protocol' ? t('{n} questions about the', { n: total }) : t('{n} questions about the lesson', { n: total })}{' '}
+        <a href={subject.href}>{subject.kind === 'protocol' ? t('{name} exchange', { name: subject.title }) : subject.title}</a>. {(subject.exchange ? t('Each answer is explained, with a link to the step that shows it.') : t('Each answer is explained, with a link to the layer that shows it.'))}
       </p>
       <p className="muted">
         <QuizHistory entry={entry!} />
@@ -105,13 +106,13 @@ export default function QuizPage({ id }: { id: string }) {
       <div className="quiz-score" aria-live="polite">
         <p>
           <strong>
-            {correct} of {total}
+            {t('{n} of {total}', { n: correct, total })}
           </strong>{' '}
-          correct{answered < total ? `, ${total - answered} still open` : '.'}
+          {answered < total ? t('correct, {n} still open', { n: total - answered }) : t('correct.')}
         </p>
         {answered > 0 && (
           <button type="button" onClick={() => setAnswers({})}>
-            Start over
+            {t('Start over')}
           </button>
         )}
       </div>
@@ -137,8 +138,8 @@ function Question({ number, question: q, subject, chosen, onChoose }: { number: 
             <label key={i} className={`quiz-option${state}`}>
               <input type="radio" name={q.id} checked={chosen === i} disabled={done && chosen !== i} onChange={() => onChoose(i)} />
               <span>{text}</span>
-              {done && i === q.answer && <span className="quiz-mark">correct answer</span>}
-              {done && i === chosen && !right && <span className="quiz-mark">your answer</span>}
+              {done && i === q.answer && <span className="quiz-mark">{t('correct answer')}</span>}
+              {done && i === chosen && !right && <span className="quiz-mark">{t('your answer')}</span>}
             </label>
           );
         })}
@@ -146,19 +147,19 @@ function Question({ number, question: q, subject, chosen, onChoose }: { number: 
       {done && (
         <div className={`quiz-feedback${right ? ' is-right' : ' is-wrong'}`} role="status">
           <p>
-            <strong>{right ? 'Right.' : 'Not quite.'}</strong> {q.explanation}
+            <strong>{right ? t('Right.') : t('Not quite.')}</strong> {q.explanation}
           </p>
           {step && (
             <p className="quiz-more">
               <a href={subject.stepHref(stepIndex + 1)}>
-                See step {stepIndex + 1}: {step.label}
+                {t('See step {n}: {label}', { n: stepIndex + 1, label: step.label })}
               </a>
             </p>
           )}
           {q.layer && (
             <p className="quiz-more">
               <a href={href.lesson('layers', q.layer)}>
-                See layer {q.layer}: {OSI_LAYERS[q.layer].name}
+                {t('See layer {n}: {name}', { n: q.layer, name: osiName(q.layer) })}
               </a>
             </p>
           )}

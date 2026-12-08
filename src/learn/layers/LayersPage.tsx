@@ -1,3 +1,4 @@
+import { splitLang } from '../../i18n/lang';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import type { OsiLayer, TcpIpLayer } from '../../shared/schema';
 import { OSI_LAYERS, TCPIP_LAYERS, TCPIP_ORDER } from '../../shared/layers';
@@ -22,7 +23,7 @@ const WIRE = EXAMPLE.reduce((n, _l, i) => n + sizeOf(i), 0);
 
 /** The layer a link such as #/learn/layers/4 names, if any. */
 function layerInLink(): OsiLayer | undefined {
-  const n = Number(/^#\/learn\/layers\/([1-7])$/.exec(window.location.hash)?.[1]);
+  const n = Number(/^#\/learn\/layers\/([1-7])$/.exec(splitLang(window.location.hash).hash)?.[1]);
   return n ? (n as OsiLayer) : undefined;
 }
 

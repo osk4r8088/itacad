@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n/lang';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { href } from '../app/router';
 import { ISSUES_URL, pageTitle } from '../shared/hub';
@@ -43,7 +44,7 @@ function Figure({ id }: { id: string }) {
   const Component = FIGURES[id];
   if (!Component) return null;
   return (
-    <Suspense fallback={<p className="muted">Loading...</p>}>
+    <Suspense fallback={<p className="muted">{tr('Loading...')}</p>}>
       <Component />
     </Suspense>
   );
@@ -52,12 +53,12 @@ function Figure({ id }: { id: string }) {
 // ---------- overview ----------
 
 function BasicsHome() {
-  useTitle('Basics & Concepts');
+  useTitle(tr('Basics & Concepts'));
   return (
     <div className="index basics">
-      <h1>Basics & Concepts</h1>
+      <h1>{tr('Basics & Concepts')}</h1>
       <p className="lead">
-        The building blocks of IT explained from zero, from hardware and operating systems to security and databases. Each topic starts with a one-sentence definition, explains the idea in short sections, and ends with commands to try, key terms, a quiz and its sources.
+        {tr('The building blocks of IT explained from zero, from hardware and operating systems to security and databases. Each topic starts with a one-sentence definition, explains the idea in short sections, and ends with commands to try, key terms, a quiz and its sources.')}
       </p>
       <p className="levels-legend">
         {([1, 2, 3] as Level[]).map((l) => (
@@ -86,15 +87,15 @@ function BasicsHome() {
                     </ul>
                     <p className="tile-all">
                       <a href={href.category(c.id)}>
-                        All {ready.length} topics{ready.length < topics.length ? `, ${topics.length - ready.length} more planned` : ''}
+                        {tr('All {n} topics', { n: ready.length })}{ready.length < topics.length ? tr(', {n} more planned', { n: topics.length - ready.length }) : ''}
                       </a>{' '}
                       <VisitedCount entries={ready.map((t) => ({ topic: t.id }))} />
                     </p>
                   </>
                 ) : (
                   <p className="tile-all">
-                    <a href={`${ISSUES_URL}/${c.issue}`} title="Opens the issue on GitHub">
-                      Planned, issue #{c.issue}
+                    <a href={`${ISSUES_URL}/${c.issue}`} title={tr('Opens the issue on GitHub')}>
+                      {tr('Planned, issue #{n}', { n: c.issue })}
                     </a>
                   </p>
                 )}
@@ -104,7 +105,7 @@ function BasicsHome() {
         })}
       </ul>
       <p>
-        <a href={href.glossary}>Glossary: all key terms</a>
+        <a href={href.glossary}>{tr('Glossary: all key terms')}</a>
       </p>
     </div>
   );
@@ -115,18 +116,18 @@ function BasicsHome() {
 function CategoryPage({ id }: { id: string }) {
   const category = categoryOf(id);
   const [level, setLevel] = useState<Level | null>(null);
-  useTitle(category?.title ?? 'Basics & Concepts');
+  useTitle(category?.title ?? tr('Basics & Concepts'));
   if (!category)
     return (
       <p className="notice">
-        There is no category "{id}". <a href={href.basics}>All categories</a>.
+        {tr('There is no category "{id}".', { id })} <a href={href.basics}>{tr('All categories')}</a>.
       </p>
     );
   const topics = topicsOf(id).filter((t) => level === null || t.level === level);
   return (
     <div className="index basics">
       <p className="back">
-        <a href={href.basics}>Basics & Concepts</a>
+        <a href={href.basics}>{tr('Basics & Concepts')}</a>
       </p>
       <h1>{category.title}</h1>
       <p className="lead">{category.about}</p>
@@ -163,7 +164,7 @@ function TopicCard({ topic: t }: { topic: TopicEntry }) {
     );
   const issue = categoryOf(t.category)?.issue;
   return (
-    <a className="card planned" href={issue ? `${ISSUES_URL}/${issue}` : ISSUES_URL} title="Planned, opens the issue on GitHub">
+    <a className="card planned" href={issue ? `${ISSUES_URL}/${issue}` : ISSUES_URL} title={tr('Planned, opens the issue on GitHub')}>
       <strong>{t.title}</strong>
       <span>{t.summary}</span>
       <span className="tag">Planned{issue ? `, issue #${issue}` : ''}</span>
@@ -178,7 +179,7 @@ type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status
 function TopicPage({ id, term }: { id: string; term?: string }) {
   const entry = findTopic(id);
   const [state, setState] = useState<Loaded<Topic>>({ status: 'loading' });
-  useTitle(entry?.title ?? 'Basics & Concepts');
+  useTitle(entry?.title ?? tr('Basics & Concepts'));
 
   // Previous and next links sit at the bottom of the page; a new topic starts at the top.
   useEffect(() => {
@@ -201,11 +202,11 @@ function TopicPage({ id, term }: { id: string; term?: string }) {
   if (!entry || entry.status !== 'ready')
     return (
       <p className="notice">
-        {entry ? `"${entry.title}" is planned but not written yet.` : `There is no topic "${id}".`} <a href={href.basics}>All categories</a>.
+        {entry ? tr('"{name}" is planned but not written yet.', { name: entry.title }) : tr('There is no topic "{id}".', { id })} <a href={href.basics}>{tr('All categories')}</a>.
       </p>
     );
-  if (state.status === 'loading') return <p className="notice muted">Loading...</p>;
-  if (state.status === 'failed') return <p className="notice">Could not load this topic. Reload the page to try again.</p>;
+  if (state.status === 'loading') return <p className="notice muted">{tr('Loading...')}</p>;
+  if (state.status === 'failed') return <p className="notice">{tr('Could not load this topic. Reload the page to try again.')}</p>;
   return <TopicView topic={state.data} term={term} />;
 }
 
@@ -230,7 +231,7 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
   return (
     <article className="index topic">
       <p className="back">
-        <a href={href.basics}>Basics & Concepts</a> / <a href={href.category(category.id)}>{category.title}</a>
+        <a href={href.basics}>{tr('Basics & Concepts')}</a> / <a href={href.category(category.id)}>{category.title}</a>
       </p>
       <h1>{t.title}</h1>
       <ReadFirst entry={{ topic: t.id }} />
@@ -238,7 +239,7 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
         <LinkedText segments={linked.definition} />
       </p>
       <p className="topic-why">
-        <strong>Why it matters:</strong> <LinkedText segments={linked.why} />
+        <strong>{tr('Why it matters:')}</strong> <LinkedText segments={linked.why} />
       </p>
 
       {t.sections.map((s, si) => (
@@ -251,15 +252,15 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
       ))}
 
       <section className="topic-section">
-        <h2>Common misconceptions</h2>
+        <h2>{tr('Common misconceptions')}</h2>
         <ul className="misconceptions">
           {t.misconceptions.map((m, mi) => (
             <li key={m.myth}>
               <p className="myth">
-                <span className="tag">Myth</span> <LinkedText segments={linked.misconceptions[mi].myth} />
+                <span className="tag">{tr('Myth')}</span> <LinkedText segments={linked.misconceptions[mi].myth} />
               </p>
               <p>
-                <span className="tag">In fact</span> <LinkedText segments={linked.misconceptions[mi].truth} />
+                <span className="tag">{tr('In fact')}</span> <LinkedText segments={linked.misconceptions[mi].truth} />
               </p>
             </li>
           ))}
@@ -267,11 +268,11 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
       </section>
 
       <section className="topic-section">
-        <h2>Try it yourself</h2>
+        <h2>{tr('Try it yourself')}</h2>
         <Commands commands={t.practice.commands} />
         {t.practice.numbers && (
           <>
-            <h3>Typical numbers</h3>
+            <h3>{tr('Typical numbers')}</h3>
             <table className="kv">
               <tbody>
                 {t.practice.numbers.map((n) => (
@@ -289,7 +290,7 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
         )}
         {t.practice.examples && (
           <>
-            <h3>In practice</h3>
+            <h3>{tr('In practice')}</h3>
             <ul>
               {t.practice.examples.map((e) => (
                 <li key={e}>{e}</li>
@@ -300,7 +301,7 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
       </section>
 
       <section className="topic-section">
-        <h2>Key terms</h2>
+        <h2>{tr('Key terms')}</h2>
         <dl className="terms">
           {t.terms.map((k) => (
             <div key={k.term} className={slugOf(k.term) === term ? 'is-target' : undefined}>
@@ -312,12 +313,12 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
           ))}
         </dl>
         <p>
-          <a href={href.glossary}>All terms in the glossary</a>
+          <a href={href.glossary}>{tr('All terms in the glossary')}</a>
         </p>
       </section>
 
       <section className="topic-section">
-        <h2>Check yourself</h2>
+        <h2>{tr('Check yourself')}</h2>
         <p className="muted">
           <QuizHistory entry={{ topic: t.id }} />
         </p>
@@ -326,7 +327,7 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
 
       {related.length > 0 && (
         <section className="topic-section">
-          <h2>Related on this site</h2>
+          <h2>{tr('Related on this site')}</h2>
           <ul className="related">
             {related.map((r) => (
               <li key={r.href}>
@@ -338,13 +339,13 @@ function TopicView({ topic: t, term }: { topic: Topic; term?: string }) {
       )}
 
       <section className="topic-section">
-        <h2>Sources</h2>
+        <h2>{tr('Sources')}</h2>
         <SourceList sources={t.sources} />
       </section>
 
-      <nav className="topic-nav" aria-label="More topics in this category">
-        {prev ? <a href={href.topic(prev.category, prev.id)}>Previous: {prev.title}</a> : <span />}
-        {next ? <a href={href.topic(next.category, next.id)}>Next: {next.title}</a> : <a href={href.category(category.id)}>All {category.title} topics</a>}
+      <nav className="topic-nav" aria-label={tr('More topics in this category')}>
+        {prev ? <a href={href.topic(prev.category, prev.id)}>{tr('Previous: {name}', { name: prev.title })}</a> : <span />}
+        {next ? <a href={href.topic(next.category, next.id)}>{tr('Next: {name}', { name: next.title })}</a> : <a href={href.category(category.id)}>{tr('All {name} topics', { name: category.title })}</a>}
       </nav>
     </article>
   );
@@ -485,8 +486,8 @@ function TopicQuiz({ topic, questions }: { topic: string; questions: TopicQuesti
                     <label key={i} className={`quiz-option${mark}`}>
                       <input type="radio" name={q.id} checked={chosen === i} disabled={done && chosen !== i} onChange={() => setAnswers((a) => (q.id in a ? a : { ...a, [q.id]: i }))} />
                       <span>{text}</span>
-                      {done && i === q.answer && <span className="quiz-mark">correct answer</span>}
-                      {done && i === chosen && !right && <span className="quiz-mark">your answer</span>}
+                      {done && i === q.answer && <span className="quiz-mark">{tr('correct answer')}</span>}
+                      {done && i === chosen && !right && <span className="quiz-mark">{tr('your answer')}</span>}
                     </label>
                   );
                 })}
@@ -494,7 +495,7 @@ function TopicQuiz({ topic, questions }: { topic: string; questions: TopicQuesti
               {done && (
                 <div className={`quiz-feedback${right ? ' is-right' : ' is-wrong'}`} role="status">
                   <p>
-                    <strong>{right ? 'Right.' : 'Not quite.'}</strong> {q.explanation}
+                    <strong>{right ? tr('Right.') : tr('Not quite.')}</strong> {q.explanation}
                   </p>
                 </div>
               )}
@@ -505,13 +506,13 @@ function TopicQuiz({ topic, questions }: { topic: string; questions: TopicQuesti
       <div className="quiz-score" aria-live="polite">
         <p>
           <strong>
-            {correct} of {questions.length}
+            {tr('{n} of {total}', { n: correct, total: questions.length })}
           </strong>{' '}
-          correct{answered < questions.length ? `, ${questions.length - answered} still open` : '.'}
+          {answered < questions.length ? tr('correct, {n} still open', { n: questions.length - answered }) : tr('correct.')}
         </p>
         {answered > 0 && (
           <button type="button" onClick={() => setAnswers({})}>
-            Start over
+            {tr('Start over')}
           </button>
         )}
       </div>
@@ -528,7 +529,7 @@ interface GlossaryEntry {
 }
 
 function GlossaryPage() {
-  useTitle('Glossary');
+  useTitle(tr('Glossary'));
   const [state, setState] = useState<Loaded<GlossaryEntry[]>>({ status: 'loading' });
   const [filter, setFilter] = useState('');
 
@@ -556,19 +557,19 @@ function GlossaryPage() {
   return (
     <div className="index basics glossary">
       <p className="back">
-        <a href={href.basics}>Basics & Concepts</a>
+        <a href={href.basics}>{tr('Basics & Concepts')}</a>
       </p>
-      <h1>Glossary</h1>
-      <p className="lead">Every key term from the Basics & Concepts topics, with a link to where it is explained.</p>
+      <h1>{tr('Glossary')}</h1>
+      <p className="lead">{tr('Every key term from the Basics & Concepts topics, with a link to where it is explained.')}</p>
       <label className="glossary-filter">
-        Filter <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="for example cache" />
+        {tr('Filter')} <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={tr('for example cache')} />
       </label>
-      {state.status === 'loading' && <p className="muted">Loading...</p>}
-      {state.status === 'failed' && <p className="notice">Could not load the glossary. Reload the page to try again.</p>}
+      {state.status === 'loading' && <p className="muted">{tr('Loading...')}</p>}
+      {state.status === 'failed' && <p className="notice">{tr('Could not load the glossary. Reload the page to try again.')}</p>}
       {state.status === 'ready' && (
         <>
           <p className="muted" aria-live="polite">
-            {shown.length} of {state.data.length} terms
+            {tr('{n} of {total} terms', { n: shown.length, total: state.data.length })}
           </p>
           <dl className="terms">
             {shown.map((e) => (

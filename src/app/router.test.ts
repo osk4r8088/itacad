@@ -29,6 +29,12 @@ describe('parseRoute', () => {
     ['#/basics/os/virtual-memory/other/page-table', { page: 'topic', category: 'os', id: 'virtual-memory' }],
     ['#/tcp/3', { page: 'redirect', to: '#/protocols/tcp/3' }],
     ['#/dns', { page: 'redirect', to: '#/protocols/dns/1' }],
+    ['#/de', { page: 'home' }],
+    ['#/de/', { page: 'home' }],
+    ['#/de/protocols/tcp/3', { page: 'exchange', id: 'tcp', step: 3 }],
+    ['#/de/basics/hardware', { page: 'category', id: 'hardware' }],
+    ['#/de/tcp/3', { page: 'redirect', to: '#/de/protocols/tcp/3' }],
+    ['#/design', { page: 'redirect', to: '#/protocols/design/1' }],
   ])('%s', (hash, route) => {
     expect(parseRoute(hash)).toEqual(route);
   });

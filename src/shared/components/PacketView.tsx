@@ -1,6 +1,7 @@
+import { t } from '../../i18n/lang';
 import type { ReactNode } from 'react';
 import type { Capture, Exchange, LayerInstance, OsiLayer, Step } from '../schema';
-import { OSI_LAYERS, TCPIP_LAYERS, TCPIP_ORDER } from '../layers';
+import { OSI_LAYERS, TCPIP_LAYERS, TCPIP_ORDER, osiName, tcpipName } from '../layers';
 import { HeaderDiagram } from './HeaderDiagram';
 import { FieldInfo, LayerInfo } from './FieldInfo';
 
@@ -48,7 +49,7 @@ function EncapsulationBar({ layers, selected, onSelect }: { layers: LayerInstanc
   const total = parts.reduce((n, p) => n + p.octets, 0);
   return (
     <div className="encap">
-      <div className="encap-bar" role="list" aria-label="Encapsulation, octets on the wire in order">
+      <div className="encap-bar" role="list" aria-label={t('Encapsulation, octets on the wire in order')}>
         {parts.map((p, i) => (
           <button
             type="button"
@@ -57,14 +58,14 @@ function EncapsulationBar({ layers, selected, onSelect }: { layers: LayerInstanc
             className={`encap-part kind-${layerKind(p.layer)}${p.layer.def.id === selected ? ' selected' : ''}`}
             style={{ flexGrow: p.octets }}
             onClick={() => onSelect({ layer: p.layer.def.id })}
-            title={`${p.layer.def.name}${p.part === 'trailer' ? ' trailer' : ''}: ${p.octets} octets`}
+            title={p.part === 'trailer' ? t('{name} trailer: {n} octets', { name: p.layer.def.name, n: p.octets }) : t('{name}: {n} octets', { name: p.layer.def.name, n: p.octets })}
           >
             <span>{p.part === 'trailer' ? 'FCS' : p.layer.def.short}</span>
             <small>{p.octets}</small>
           </button>
         ))}
       </div>
-      <p className="muted small">{total} octets on the wire, in transmission order. Widths are proportional to size.</p>
+      <p className="muted small">{t('{n} octets on the wire, in transmission order. Widths are proportional to size.', { n: total })}</p>
     </div>
   );
 }
@@ -90,25 +91,25 @@ function LayerStack({ layers, selected, onSelect }: { layers: LayerInstance[]; s
   }
 
   return (
-    <div className="stack" role="group" aria-label="Layers of this packet in the OSI and TCP/IP models">
+    <div className="stack" role="group" aria-label={t('Layers of this packet in the OSI and TCP/IP models')}>
       <div className="stack-head" style={{ gridColumn: 1 }}>OSI</div>
       <div className="stack-head" style={{ gridColumn: 2 }}>TCP/IP</div>
-      <div className="stack-head" style={{ gridColumn: 3 }}>In this packet</div>
+      <div className="stack-head" style={{ gridColumn: 3 }}>{t('In this packet')}</div>
       {OSI_ROWS.map((osi) => (
-        <div key={osi} className="stack-osi" style={{ gridRow: row(osi) + 1 }} title={OSI_LAYERS[osi].about}>
-          <span className="num">{osi}</span> {OSI_LAYERS[osi].name}
+        <div key={osi} className="stack-osi" style={{ gridRow: row(osi) + 1 }} title={t(OSI_LAYERS[osi].about)}>
+          <span className="num">{osi}</span> {osiName(osi)}
         </div>
       ))}
-      {TCPIP_ORDER.map((t) => {
-        const osi = TCPIP_LAYERS[t].osi;
+      {TCPIP_ORDER.map((k) => {
+        const osi = TCPIP_LAYERS[k].osi;
         return (
           <div
-            key={t}
-            className={`stack-tcpip kind-${t}`}
+            key={k}
+            className={`stack-tcpip kind-${k}`}
             style={{ gridRow: `${row(Math.max(...osi) as OsiLayer) + 1} / ${row(Math.min(...osi) as OsiLayer) + 2}` }}
-            title={TCPIP_LAYERS[t].about}
+            title={t(TCPIP_LAYERS[k].about)}
           >
-            {TCPIP_LAYERS[t].name}
+            {tcpipName(k)}
           </div>
         );
       })}
@@ -130,7 +131,7 @@ function LayerStack({ layers, selected, onSelect }: { layers: LayerInstance[]; s
       ))}
       {empty.map((e) => (
         <div key={`e${e.start}`} className="stack-cell stack-empty" style={{ gridRow: `${e.start + 1} / ${e.end + 1}` }}>
-          {e.start === 1 ? 'No application data in this message' : 'Nothing at this layer'}
+          {e.start === 1 ? t('No application data in this message') : t('Nothing at this layer')}
         </div>
       ))}
     </div>
@@ -169,8 +170,8 @@ export function PacketView({ exchange, step, capture, onLink, selection, onSelec
   return (
     <CaptureView layers={capture.layers} selection={selection} onSelect={onSelect}>
       {step.captures.length > 1 && (
-        <div className="capture-tabs" role="tablist" aria-label="Link where the frame is captured">
-          <span className="muted small">Captured on:</span>
+        <div className="capture-tabs" role="tablist" aria-label={t('Link where the frame is captured')}>
+          <span className="muted small">{t('Captured on:')}</span>
           {step.captures.map((c) => (
             <button
               type="button"

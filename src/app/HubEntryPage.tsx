@@ -1,3 +1,4 @@
+import { t } from '../i18n/lang';
 import { Suspense } from 'react';
 import { ISSUES_URL, type HubEntry } from '../shared/hub';
 import { ReadFirst } from './ReadFirst';
@@ -7,7 +8,7 @@ export function HubEntryPage({ entry, id, back }: { entry: HubEntry | undefined;
   if (!entry)
     return (
       <p className="notice">
-        Unknown page "{id}". <a href={back.href}>{back.label}</a>.
+        {t('Unknown page "{id}".', { id })} <a href={back.href}>{back.label}</a>.
       </p>
     );
 
@@ -17,10 +18,10 @@ export function HubEntryPage({ entry, id, back }: { entry: HubEntry | undefined;
         <h1>{entry.title}</h1>
         <p className="lead">{entry.summary}</p>
         <p className="notice">
-          Planned, not built yet.{' '}
+          {t('Planned, not built yet.')}{' '}
           {entry.issue && (
             <>
-              Progress is tracked in <a href={`${ISSUES_URL}/${entry.issue}`}>issue #{entry.issue}</a>.{' '}
+              {t('Progress is tracked in')} <a href={`${ISSUES_URL}/${entry.issue}`}>{t('issue #{n}', { n: entry.issue })}</a>.{' '}
             </>
           )}
           <a href={back.href}>{back.label}</a>.
@@ -32,7 +33,7 @@ export function HubEntryPage({ entry, id, back }: { entry: HubEntry | undefined;
   return (
     <>
       <ReadFirst entry={{ entry: entry.id }} className="read-first read-first-bar" />
-      <Suspense fallback={<p className="notice muted">Loading {entry.title}...</p>}>
+      <Suspense fallback={<p className="notice muted">{t('Loading {name}...', { name: entry.title })}</p>}>
         <Component />
       </Suspense>
     </>

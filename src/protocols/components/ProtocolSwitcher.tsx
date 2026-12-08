@@ -1,3 +1,4 @@
+import { t } from '../../i18n/lang';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { navGroups } from '../catalog';
 import { href } from '../../app/router';
@@ -61,7 +62,7 @@ export function ProtocolSwitcher({ currentId, currentTitle }: { currentId: strin
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => (open ? close(false) : setOpen(true))}
-        title="Choose a protocol"
+        title={t('Choose a protocol')}
       >
         <h1>{currentTitle}</h1>
         <span className="caret" aria-hidden="true">
@@ -69,11 +70,11 @@ export function ProtocolSwitcher({ currentId, currentTitle }: { currentId: strin
         </span>
       </button>
       {open && (
-        <div className="switcher-menu" role="dialog" aria-label="Protocols" onKeyDown={onMenuKey}>
+        <div className="switcher-menu" role="dialog" aria-label={t('Protocols')} onKeyDown={onMenuKey}>
           <input
             ref={input}
             type="search"
-            placeholder="Filter protocols"
+            placeholder={t('Filter protocols')}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             onKeyDown={(e) => {
@@ -85,7 +86,7 @@ export function ProtocolSwitcher({ currentId, currentTitle }: { currentId: strin
                 }
               }
             }}
-            aria-label="Filter protocols"
+            aria-label={t('Filter protocols')}
           />
           <div className="switcher-groups">
             {groups.map((g) => (
@@ -99,7 +100,7 @@ export function ProtocolSwitcher({ currentId, currentTitle }: { currentId: strin
                           {e.title}
                         </a>
                       ) : (
-                        <span className="planned" title="Planned, not built yet">
+                        <span className="planned" title={t('Planned, not built yet.')}>
                           {e.title}
                         </span>
                       )}
@@ -108,10 +109,10 @@ export function ProtocolSwitcher({ currentId, currentTitle }: { currentId: strin
                 </ul>
               </section>
             ))}
-            {groups.length === 0 && <p className="muted small">No protocol matches.</p>}
+            {groups.length === 0 && <p className="muted small">{t('No protocol matches.')}</p>}
           </div>
           <p className="switcher-foot muted">
-            <a href={href.protocols}>All protocols</a>
+            <a href={href.protocols}>{t('All protocols')}</a>
           </p>
         </div>
       )}

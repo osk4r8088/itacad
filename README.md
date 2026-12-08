@@ -228,6 +228,7 @@ Answers follow the exchange and its RFCs; a question that needs a fact the excha
 - Where a value or statement is not verified, set `unverified` on the field. The site marks it and `pnpm test` lists it.
 - Example addresses come from documentation ranges: IPv4 RFC 5737, IPv6 RFC 3849, MAC RFC 9542, domains RFC 2606.
 - English texts, no emojis, no em dashes.
+- Interface strings go through `t()` from `src/i18n/lang.ts`, with the English text as key and the German text in `src/i18n/de.ts`. A test fails when a key has no German entry or an entry is no longer used. Explanations and other content are still English only (see issue #101).
 - The repository is public: no personal data, private hostnames or infrastructure details.
 
 ## Routes
@@ -251,7 +252,7 @@ Hash routes work on any static host:
 | `#/basics/<category>/<topic>/term/<term>` | the topic with one of its key terms highlighted |
 | `#/basics/glossary` | all key terms |
 
-Old links of the form `#/tcp/3` redirect to `#/protocols/tcp/3`. Build links with the `href` helpers in `src/app/router.ts`.
+Every route also exists in German with the prefix `#/de`, for example `#/de/protocols/tcp/3`. Old links of the form `#/tcp/3` redirect to `#/protocols/tcp/3`. Build links with the `href` helpers in `src/app/router.ts`; they keep the language of the current page.
 
 ## Third-party content
 

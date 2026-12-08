@@ -1,7 +1,9 @@
+import { t } from '../i18n/lang';
 import { href } from './router';
 import { SECTIONS, type Section } from './sections';
 import { SITE_NAME } from '../shared/hub';
 import { SearchButton } from '../search/SearchButton';
+import { LangSwitch } from '../i18n/LangSwitch';
 
 export type { Section } from './sections';
 
@@ -12,14 +14,15 @@ export function SiteHeader({ current }: { current?: Section }) {
       <a href={href.home} className="site-title">
         {SITE_NAME}
       </a>
-      <nav className="site-nav" aria-label="Sections">
+      <nav className="site-nav" aria-label={t('Sections')}>
         {SECTIONS.map((s) => (
           <a key={s.id} href={s.href} aria-current={s.id === current ? 'page' : undefined}>
-            {s.label}
+            {t(s.label)}
           </a>
         ))}
       </nav>
       <SearchButton />
+      <LangSwitch />
     </header>
   );
 }

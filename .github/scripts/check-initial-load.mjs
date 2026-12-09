@@ -1,5 +1,5 @@
-// Checks that the first page load does not fetch the two large chunks: the password dictionaries
-// (analyze-*) and the search index (_virtual_search-index-*). Both must load only on demand.
+// Checks that the first page load does not fetch chunks that are only needed sometimes: the password
+// dictionaries (analyze-*), the search index (_virtual_search-index-*) and the German strings (de-*).
 //
 // It starts from the scripts and preloads in dist/index.html and follows every static import
 // (`import ... from "./x.js"` and `export ... from "./x.js"`), but not dynamic `import("./x.js")`.
@@ -10,7 +10,7 @@ import { join, posix } from 'node:path';
 
 const dist = process.argv[2] ?? 'dist';
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
-const ON_DEMAND = [/^analyze-/, /^_virtual_search-index-/];
+const ON_DEMAND = [/^analyze-/, /^_virtual_search-index-/, /^de-/];
 
 const start = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]);
 const seen = new Set();
@@ -35,4 +35,4 @@ if (bad.length) {
 }
 const assets = readdirSync(join(dist, 'assets'));
 for (const r of ON_DEMAND) if (!assets.some((n) => r.test(n))) console.warn(`Warning: no chunk matches ${r}; was it renamed?`);
-console.log('OK: the password dictionaries and the search index are not part of the first page load.');
+console.log('OK: the password dictionaries, the search index and the German strings are not part of the first page load.');

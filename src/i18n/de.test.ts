@@ -11,6 +11,18 @@ import { CATEGORIES, RANGES } from '../tools/ports/data';
 import { GROUPS as DNS_GROUPS } from '../tools/dns-records/types';
 import { GROUPS } from '../protocols/catalog';
 import { KIND_LABELS } from '../search/schema';
+import { OWNER_LABEL } from '../basics/figures/responsibility-data';
+import { ALL as KERNEL_PARTS } from '../basics/figures/KernelBoundary';
+import { STAGE_LABEL } from '../basics/figures/boot';
+import { FAULT_LABELS } from '../basics/figures/cert-chain';
+import { LAYOUTS, REGIONS } from '../basics/figures/zones';
+import { DAYS } from '../basics/figures/backup-week';
+import { SCENARIOS as LOST_UPDATE_SCENARIOS } from '../basics/figures/lost-update';
+import { STAGES as BUILD_STAGES } from '../basics/figures/SourceToProgram';
+import { PARTS as COMPUTER_PARTS } from '../basics/figures/ComputerDiagram';
+import { EXAMPLES as LZ77_EXAMPLES } from '../basics/figures/lz77';
+import { PRESETS as BYTE_PRESETS } from '../basics/figures/bits';
+import { PAGE_TABLES, presets as pagingPresets } from '../basics/figures/paging';
 
 const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../**/*.test.ts', '!./de.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -28,6 +40,21 @@ const dataKeys = [
   ...Object.values(SECTION_INFO).flatMap((s) => [s.title, s.about]),
   ...GROUPS,
   ...Object.values(KIND_LABELS),
+  // Labels the Basics figures take from their data.
+  ...Object.values(OWNER_LABEL),
+  ...KERNEL_PARTS.map((p) => p.label),
+  ...Object.values(STAGE_LABEL),
+  ...FAULT_LABELS.map((f) => f.label),
+  ...LAYOUTS.map((l) => l.label),
+  ...REGIONS,
+  ...DAYS,
+  ...LOST_UPDATE_SCENARIOS.map((s) => s.title),
+  ...BUILD_STAGES.flatMap((s) => [s.title, s.tool]),
+  ...COMPUTER_PARTS.flatMap((p) => [p.label, p.sub]),
+  ...LZ77_EXAMPLES.map((e) => e.label),
+  ...BYTE_PRESETS.map((p) => p.label).filter((l) => /[a-z]/i.test(l)),
+  ...(['A', 'B'] as const).flatMap((p) => [...PAGE_TABLES[p].map((e) => e.what), ...pagingPresets(p).map((x) => x.label)]),
+  'Kernel',
   // Tool cards and the labels tool pages take from their data files.
   ...TOOLS.flatMap((e) => [e.title, e.summary]),
   ...Object.values(CHARSETS).map((c) => c.label),

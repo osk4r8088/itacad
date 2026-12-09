@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n/lang';
 import { BRANCH_NAMES, MAX_COMMITS, branch, commit, example, label, merge, switchTo, type Repo, type Step } from './commit-graph';
 
 const DX = 46;
@@ -24,19 +25,19 @@ export default function CommitGraph() {
     <div className="cg-figure">
       <div className="cg-controls">
         <button type="button" className="chip" onClick={() => run(commit(repo))} disabled={full}>
-          Commit on {repo.current}
+          {t('Commit on {branch}', { branch: repo.current })}
         </button>
         {nextName && (
           <button type="button" className="chip" onClick={() => run(branch(repo, nextName))}>
-            New branch {nextName}
+            {t('New branch {name}', { name: nextName })}
           </button>
         )}
         <button type="button" className="link-button" onClick={() => setState(start())}>
-          Start over
+          {t('Start over')}
         </button>
       </div>
-      <div className="cg-controls" role="group" aria-label="Switch branch">
-        <span>Switch to</span>
+      <div className="cg-controls" role="group" aria-label={t('Switch branch')}>
+        <span>{t('Switch to')}</span>
         {repo.order.map((b) => (
           <button key={b} type="button" className="chip" aria-pressed={b === repo.current} onClick={() => b !== repo.current && run(switchTo(repo, b))}>
             {b}
@@ -44,8 +45,8 @@ export default function CommitGraph() {
         ))}
       </div>
       {repo.order.length > 1 && (
-        <div className="cg-controls" role="group" aria-label={`Merge into ${repo.current}`}>
-          <span>Merge into {repo.current}</span>
+        <div className="cg-controls" role="group" aria-label={t('Merge into {branch}', { branch: repo.current })}>
+          <span>{t('Merge into {branch}', { branch: repo.current })}</span>
           {repo.order
             .filter((b) => b !== repo.current)
             .map((b) => (
@@ -64,7 +65,7 @@ export default function CommitGraph() {
         <code>{last.command}</code>: {last.outcome}
       </p>
       <details className="cg-log">
-        <summary>All commands so far ({log.length})</summary>
+        <summary>{t('All commands so far ({n})', { n: log.length })}</summary>
         <ol>
           {log.map((s, i) => (
             <li key={i}>
@@ -74,7 +75,7 @@ export default function CommitGraph() {
         </ol>
       </details>
       <p className="vm-note">
-        Commits are named c0, c1 and so on here; Git names them by their hash. The checked-out branch, which Git calls HEAD, is shown filled. Merges in this picture never conflict; in a real repository both sides may have changed the same lines.
+        {t('Commits are named c0, c1 and so on here; Git names them by their hash. The checked-out branch, which Git calls HEAD, is shown filled. Merges in this picture never conflict; in a real repository both sides may have changed the same lines.')}
       </p>
     </div>
   );
@@ -134,7 +135,7 @@ function Graph({ repo }: { repo: Repo }) {
 
 /** The graph in words, for screen readers. */
 function describe(repo: Repo): string {
-  const commits = repo.commits.map((c) => `${label(c.n)}${c.parents.length ? ` after ${c.parents.map(label).join(' and ')}` : ''}`).join(', ');
-  const branches = repo.order.map((b) => `${b} at ${label(repo.branches[b])}`).join(', ');
-  return `Commits: ${commits}. Branches: ${branches}. Checked out: ${repo.current}.`;
+  const commits = repo.commits.map((c) => (c.parents.length ? t('{id} after {parents}', { id: label(c.n), parents: c.parents.map(label).join(t(' and ')) }) : label(c.n))).join(', ');
+  const branches = repo.order.map((b) => t('{branch} at {id}', { branch: b, id: label(repo.branches[b]) })).join(', ');
+  return t('Commits: {commits}. Branches: {branches}. Checked out: {current}.', { commits, branches, current: repo.current });
 }

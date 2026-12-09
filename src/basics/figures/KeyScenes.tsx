@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { sha256Hex } from './hash';
 import StepButtons from './StepButtons';
 import { encryptScene, exchangeScene, signScene, type Actor, type Item, type Step } from './key-scenes';
 
 type SceneId = 'encrypt' | 'exchange' | 'sign';
-const SCENES: { id: SceneId; label: string }[] = [
-  { id: 'encrypt', label: 'Encrypt to someone' },
-  { id: 'exchange', label: 'Agree on a secret' },
-  { id: 'sign', label: 'Sign' },
+// A function, so the labels follow the language of the page.
+const scenes = (): { id: SceneId; label: string }[] => [
+  { id: 'encrypt', label: t('Encrypt to someone') },
+  { id: 'exchange', label: t('Agree on a secret') },
+  { id: 'sign', label: t('Sign') },
 ];
 const MESSAGE = 'Pay 10 euros to Bob';
 const CHANGED = 'Pay 1000 euros to Eve';
@@ -43,8 +45,8 @@ export default function KeyScenes() {
 
   return (
     <div className="ks-figure">
-      <div className="ks-controls" role="group" aria-label="Scene">
-        {SCENES.map((x) => (
+      <div className="ks-controls" role="group" aria-label={t('Scene')}>
+        {scenes().map((x) => (
           <button key={x.id} type="button" className="chip" aria-pressed={scene === x.id} onClick={() => pick(x.id)}>
             {x.label}
           </button>
@@ -52,41 +54,39 @@ export default function KeyScenes() {
       </div>
       {scene === 'sign' && (
         <label className="ks-tamper">
-          <input type="checkbox" checked={tamper} onChange={(e) => setTamper(e.target.checked)} /> Eve changes the message on the way to “{CHANGED}”
+          <input type="checkbox" checked={tamper} onChange={(e) => setTamper(e.target.checked)} /> {t('Eve changes the message on the way to “{text}”', { text: CHANGED })}
         </label>
       )}
 
       {s ? (
         <>
           <p className="ks-text" aria-live="polite">
-            <strong>
-              Step {n + 1} of {steps.length}.
-            </strong>{' '}
+            <strong>{t('Step {n} of {count}.', { n: n + 1, count: steps.length })}</strong>{' '}
             {s.text}
           </p>
           <div className="ks-people">
             {(['Alice', 'Bob', 'Eve'] as Actor[]).map((a) => (
               <div key={a} className={`ks-person ks-${a.toLowerCase()}`}>
                 <strong>{a}</strong>
-                <span className="ks-role">{a === 'Eve' ? 'sees the network' : a === 'Alice' ? 'sender' : 'receiver'}</span>
+                <span className="ks-role">{a === 'Eve' ? t('sees the network') : a === 'Alice' ? t('sender') : t('receiver')}</span>
                 <ul>
-                  {s.knows[a].length === 0 ? <li className="ks-none">nothing yet</li> : s.knows[a].map((i, k) => <Known key={k} item={i} />)}
+                  {s.knows[a].length === 0 ? <li className="ks-none">{t('nothing yet')}</li> : s.knows[a].map((i, k) => <Known key={k} item={i} />)}
                 </ul>
               </div>
             ))}
           </div>
           {s.wire && (
             <p className="ks-wire">
-              On the network: <span className="mono">{s.wire.label}: {s.wire.value}</span>
+              {t('On the network:')} <span className="mono">{s.wire.label}: {s.wire.value}</span>
             </p>
           )}
           <StepButtons value={n} max={steps.length - 1} onChange={setStep} />
         </>
       ) : (
-        <p className="ks-text">Computing the hashes...</p>
+        <p className="ks-text">{t('Computing the hashes...')}</p>
       )}
       <p className="vm-note">
-        Toy numbers: the encryption is textbook RSA with n = 61 x 53, the key exchange works modulo 23. With numbers this small Eve could simply try every possibility; real keys are far larger (256 bits on an elliptic curve, 2048 bits or more for RSA, as in the tables above), which makes that infeasible. The signature uses a real SHA-256 hash and shows the signature itself only as a sealed value. Items marked private never leave their owner.
+        {t('Toy numbers: the encryption is textbook RSA with n = 61 x 53, the key exchange works modulo 23. With numbers this small Eve could simply try every possibility; real keys are far larger (256 bits on an elliptic curve, 2048 bits or more for RSA, as in the tables above), which makes that infeasible. The signature uses a real SHA-256 hash and shows the signature itself only as a sealed value. Items marked private never leave their owner.')}
       </p>
     </div>
   );
@@ -96,7 +96,7 @@ function Known({ item }: { item: Item }) {
   return (
     <li className={item.secret ? 'is-secret' : undefined}>
       {item.label}: <span className="mono">{item.value}</span>
-      {item.secret && <span className="ks-private"> private</span>}
+      {item.secret && <span className="ks-private"> {t('private')}</span>}
     </li>
   );
 }

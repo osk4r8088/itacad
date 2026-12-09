@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { t as tr } from '../../i18n/lang';
 import { HeaderDiagram } from '../../shared/components/HeaderDiagram';
 import { FieldInfo, LayerInfo } from '../../shared/components/FieldInfo';
 import { SourceLink, SourceList } from '../../shared/components/SourceList';
@@ -32,7 +33,7 @@ function RecordLine({ entry, selected, field, onPick }: { entry: Entry; selected
   return (
     <div className={`rr-line${selected ? ' selected' : ''}`}>
       {parts.map(([cls, text, fieldId]) => (
-        <button key={cls} type="button" className={`rr-part rr-${cls}${selected && field === fieldId ? ' on' : ''}`} onClick={() => onPick(fieldId)} title={`Select the ${fieldId === 'name' ? 'owner name' : fieldId} field`}>
+        <button key={cls} type="button" className={`rr-part rr-${cls}${selected && field === fieldId ? ' on' : ''}`} onClick={() => onPick(fieldId)} title={tr('Select the {field} field', { field: fieldId === 'name' ? 'owner name' : fieldId })}>
           {text}
         </button>
       ))}
@@ -81,13 +82,13 @@ export default function DnsRecordsTool() {
 
   return (
     <div className="index tool dns-records-tool">
-      <h1>DNS records</h1>
-      <p className="lead">Which record types exist, what each one is for, and how they look in a zone file and on the wire. All examples come from one zone, example.com, so you can see how the records work together.</p>
+      <h1>{tr('DNS records')}</h1>
+      <p className="lead">{tr('Which record types exist, what each one is for, and how they look in a zone file and on the wire. All examples come from one zone, example.com, so you can see how the records work together.')}</p>
 
-      <nav className="rr-types" aria-label="Record types">
+      <nav className="rr-types" aria-label={tr('Record types')}>
         {GROUPS.map((g) => (
           <div key={g} className="rr-group">
-            <span className="muted small">{g}</span>
+            <span className="muted small">{tr(g)}</span>
             <div>
               {TYPES.filter((t) => t.group === g).map((t) => (
                 <button key={t.type} type="button" className={`chip${t.type === type ? ' active' : ''}`} aria-pressed={t.type === type} onClick={() => show(ENTRIES.findIndex((e) => e.rec.rdata.type === t.type))}>
@@ -105,7 +106,7 @@ export default function DnsRecordsTool() {
             {type} <span className="muted">{info.title}</span>
           </h2>
           <p className="small muted">
-            Type {info.code}, defined in <SourceLink source={info.source} />
+            {tr('Type {code}, defined in', { code: info.code })} <SourceLink source={info.source} />
           </p>
           <p>{info.purpose}</p>
           <ul className="small">
@@ -113,21 +114,21 @@ export default function DnsRecordsTool() {
               <li key={r}>{r}</li>
             ))}
           </ul>
-          <h3>{examples.length > 1 ? 'Records of this type in the example' : 'In the example'}</h3>
+          <h3>{examples.length > 1 ? tr('Records of this type in the example') : tr('In the example')}</h3>
           <div className="rr-list">
             {examples.map(([e, i]) => (
               <div key={i}>
                 <RecordLine entry={e} selected={i === selected} field={field} onPick={(f) => show(i, f)} />
-                {e.about && <p className="small muted rr-zone-note">Zone {e.zone}: {e.about}</p>}
+                {e.about && <p className="small muted rr-zone-note">{tr('Zone {zone}:', { zone: e.zone })} {e.about}</p>}
               </div>
             ))}
           </div>
         </div>
 
         <div className="rr-wire">
-          <h3>On the wire</h3>
+          <h3>{tr('On the wire')}</h3>
           <p className="small muted">
-            Click a part of the record line or a field. {inst.bytes.length} octets, owner name written without compression.
+            {tr('Click a part of the record line or a field. {n} octets, owner name written without compression.', { n: inst.bytes.length })}
           </p>
           {note && <p className="notice small">{note}</p>}
           <HeaderDiagram inst={inst} payloadOctets={0} selected={field} onSelect={setField} />
@@ -136,8 +137,8 @@ export default function DnsRecordsTool() {
       </section>
 
       <section aria-labelledby="h-zone">
-        <h2 id="h-zone">The example zone</h2>
-        <p className="small muted">As it would appear in a zone file. Names without a final dot are relative to $ORIGIN, "@" is the origin itself. Click a line to look at the record.</p>
+        <h2 id="h-zone">{tr('The example zone')}</h2>
+        <p className="small muted">{tr('As it would appear in a zone file. Names without a final dot are relative to $ORIGIN, "@" is the origin itself. Click a line to look at the record.')}</p>
         <div className="zone-file mono">
           <div className="zone-directive">$ORIGIN {ORIGIN}</div>
           <div className="zone-directive">$TTL 3600</div>
@@ -153,7 +154,7 @@ export default function DnsRecordsTool() {
             ),
           )}
         </div>
-        <h3>In other zones</h3>
+        <h3>{tr('In other zones')}</h3>
         <div className="zone-file mono">
           {ENTRIES.map((e, i) =>
             e.zone === ORIGIN ? null : (
@@ -207,7 +208,7 @@ export default function DnsRecordsTool() {
       </section>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{tr('Sources')}</h2>
         <SourceList
           sources={[
             { rfc: 1034, note: 'concepts' },

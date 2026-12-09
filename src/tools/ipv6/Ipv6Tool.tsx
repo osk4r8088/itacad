@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceLink, SourceList } from '../../shared/components/SourceList';
 import { href } from '../../app/router';
 import {
@@ -29,7 +30,7 @@ function Bits({ value, prefix }: { value: Ipv6; prefix: number }) {
   const bits = toBits(value);
   const groups = expand(value).split(':');
   return (
-    <div className="v6-bits" aria-label={`${prefix} prefix bits, ${MAX_PREFIX - prefix} interface bits`}>
+    <div className="v6-bits" aria-label={t('{prefix} prefix bits, {iface} interface bits', { prefix, iface: MAX_PREFIX - prefix })}>
       {groups.map((g, gi) => (
         <div key={gi} className="v6-group">
           <span className="mono small">{g}</span>
@@ -64,34 +65,34 @@ function Results({ address, prefix, typed }: { address: Ipv6; prefix: number; ty
     <table className="kv">
       <tbody>
         <tr>
-          <th scope="row">Recommended form</th>
+          <th scope="row">{t('Recommended form')}</th>
           <td>
             <span className="mono">{compress(address)}</span>
-            {notes.length > 0 && <div className="muted small">Changed from your input: {notes.join('; ')}.</div>}
+            {notes.length > 0 && <div className="muted small">{t('Changed from your input: {notes}.', { notes: notes.join('; ') })}</div>}
           </td>
         </tr>
         <tr>
-          <th scope="row">Expanded</th>
+          <th scope="row">{t('Expanded')}</th>
           <td className="mono">{expand(address)}</td>
         </tr>
         <tr>
-          <th scope="row">Prefix</th>
+          <th scope="row">{t('Prefix')}</th>
           <td className="mono">
             {compress(p.network)}/{prefix}
           </td>
         </tr>
         <tr>
-          <th scope="row">Range</th>
-          <td className="mono">{prefix === MAX_PREFIX ? compress(p.network) : `${compress(p.network)} to ${compress(p.last)}`}</td>
+          <th scope="row">{t('Range')}</th>
+          <td className="mono">{prefix === MAX_PREFIX ? compress(p.network) : t('{first} to {last}', { first: compress(p.network), last: compress(p.last) })}</td>
         </tr>
         <tr>
-          <th scope="row">Addresses in prefix</th>
+          <th scope="row">{t('Addresses in prefix')}</th>
           <td>
-            {countText(p.hostBits)} {p.hostBits > 32 && <span className="muted">({p.hostBits} bits)</span>}
+            {countText(p.hostBits)} {p.hostBits > 32 && <span className="muted">({t('{bits} bits', { bits: p.hostBits })})</span>}
           </td>
         </tr>
         <tr>
-          <th scope="row">Address type</th>
+          <th scope="row">{t('Address type')}</th>
           <td>
             {blocks.length === 0 ? (
               <span>{OUTSIDE_ALLOCATED}</span>
@@ -102,10 +103,10 @@ function Results({ address, prefix, typed }: { address: Ipv6; prefix: number; ty
                   ({blocks[0].prefix}/{blocks[0].length}, <SourceLink source={blocks[0].source} />)
                 </span>
                 <div>{blocks[0].about}</div>
-                {blocks[0].globallyReachable !== undefined && <div className="muted small">Globally reachable: {blocks[0].globallyReachable ? 'yes' : 'no'}.</div>}
+                {blocks[0].globallyReachable !== undefined && <div className="muted small">{blocks[0].globallyReachable ? t('Globally reachable: yes.') : t('Globally reachable: no.')}</div>}
                 {blocks.length > 1 && (
                   <div className="muted small">
-                    Inside: {blocks.slice(1).map((b) => `${b.name} (${b.prefix}/${b.length})`).join(', ')}.
+                    {t('Inside: {list}.', { list: blocks.slice(1).map((b) => `${b.name} (${b.prefix}/${b.length})`).join(', ') })}
                   </div>
                 )}
               </>
@@ -116,21 +117,21 @@ function Results({ address, prefix, typed }: { address: Ipv6; prefix: number; ty
           <tr>
             <th scope="row">Multicast</th>
             <td>
-              Scope {mc.scope}; {mc.transient ? 'transient (T flag set: not permanently assigned)' : 'permanently assigned (well-known)'}
-              {mc.prefixBased ? ', derived from a unicast prefix (P flag)' : ''}.
-              {mc.wellKnown && <div>Group: {mc.wellKnown}.</div>}
-              {mc.solicitedFor && <div>Solicited-node group: Neighbor Discovery asks here for any address whose last 24 bits are 0x{mc.solicitedFor}.</div>}
+              {t('Scope {scope};', { scope: mc.scope })} {mc.transient ? t('transient (T flag set: not permanently assigned)') : t('permanently assigned (well-known)')}
+              {mc.prefixBased ? t(', derived from a unicast prefix (P flag)') : ''}.
+              {mc.wellKnown && <div>{t('Group: {name}.', { name: mc.wellKnown })}</div>}
+              {mc.solicitedFor && <div>{t('Solicited-node group: Neighbor Discovery asks here for any address whose last 24 bits are 0x{bits}.', { bits: mc.solicitedFor })}</div>}
             </td>
           </tr>
         )}
         {unicast && (
           <tr>
-            <th scope="row">Interface ID</th>
+            <th scope="row">{t('Interface ID')}</th>
             <td>
-              <span className="mono">{iid.iid}</span> <span className="muted">(the last 64 bits)</span>
+              <span className="mono">{iid.iid}</span> <span className="muted">{t('(the last 64 bits)')}</span>
               {iid.fromMac && (
                 <div className="small">
-                  Contains ff:fe in the middle: probably modified EUI-64, built from MAC address <span className="mono">{iid.fromMac}</span>. Such addresses reveal the device; most systems now use random or stable private identifiers instead.
+                  {t('Contains ff:fe in the middle: probably modified EUI-64, built from MAC address')} <span className="mono">{iid.fromMac}</span>. {t('Such addresses reveal the device; most systems now use random or stable private identifiers instead.')}
                 </div>
               )}
             </td>
@@ -138,15 +139,15 @@ function Results({ address, prefix, typed }: { address: Ipv6; prefix: number; ty
         )}
         {sn && (
           <tr>
-            <th scope="row">Solicited-node group</th>
+            <th scope="row">{t('Solicited-node group')}</th>
             <td>
-              <span className="mono">{sn.group}</span> <span className="muted">on Ethernet</span> <span className="mono">{sn.mac}</span>
-              <div className="muted small">Where Neighbor Discovery sends the question "who has this address?".</div>
+              <span className="mono">{sn.group}</span> <span className="muted">{t('on Ethernet')}</span> <span className="mono">{sn.mac}</span>
+              <div className="muted small">{t('Where Neighbor Discovery sends the question "who has this address?".')}</div>
             </td>
           </tr>
         )}
         <tr>
-          <th scope="row">Reverse DNS name</th>
+          <th scope="row">{t('Reverse DNS name')}</th>
           <td className="mono v6-wrap">{reverseName(address)}</td>
         </tr>
       </tbody>
@@ -161,20 +162,20 @@ function MacBuilder({ address }: { address: Ipv6 }) {
   const prefix = prefixOf(address, 64).network;
   return (
     <section aria-labelledby="h-eui">
-      <h2 id="h-eui">Address from a MAC address (modified EUI-64)</h2>
+      <h2 id="h-eui">{t('Address from a MAC address (modified EUI-64)')}</h2>
       <div className="tool-input">
         <div className="field">
-          <label htmlFor={id}>MAC address</label>
+          <label htmlFor={id}>{t('MAC address')}</label>
           <input id={id} className="mono" value={mac} onChange={(e) => setMac(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!result} />
         </div>
       </div>
       {result === undefined ? (
-        <p className="notice">Enter a MAC address as six pairs of hex digits, for example 00:00:5e:00:53:0a.</p>
+        <p className="notice">{t('Enter a MAC address as six pairs of hex digits, for example 00:00:5e:00:53:0a.')}</p>
       ) : (
         <p>
-          In the prefix <span className="mono">{compress(prefix)}/64</span>: <strong className="mono">{compress(result)}</strong>.{' '}
+          {t('In the prefix')} <span className="mono">{compress(prefix)}/64</span>: <strong className="mono">{compress(result)}</strong>.{' '}
           <span className="muted">
-            Interface ID <span className="mono">{interfaceId(result).iid}</span>: ff:fe inserted in the middle, and the universal/local bit (0x02 of the first octet) inverted.
+            {t('Interface ID')} <span className="mono">{interfaceId(result).iid}</span>: {t('ff:fe inserted in the middle, and the universal/local bit (0x02 of the first octet) inverted.')}
           </span>
         </p>
       )}
@@ -225,12 +226,12 @@ export default function Ipv6Tool() {
 
   return (
     <div className="index tool ipv6-tool">
-      <h1>IPv6 address tool</h1>
-      <p className="lead">Enter an IPv6 address, with or without a prefix length. See its recommended form, its prefix and range, what kind of address it is, and the addresses derived from it.</p>
+      <h1>{t('IPv6 address tool')}</h1>
+      <p className="lead">{t('Enter an IPv6 address, with or without a prefix length. See its recommended form, its prefix and range, what kind of address it is, and the addresses derived from it.')}</p>
 
       <div className="tool-input">
         <div className="field">
-          <label htmlFor={inputId}>Address</label>
+          <label htmlFor={inputId}>{t('Address')}</label>
           <input
             id={inputId}
             className="mono"
@@ -243,11 +244,11 @@ export default function Ipv6Tool() {
           />
         </div>
         <div className="field">
-          <label htmlFor={sliderId}>Prefix length /{prefix}</label>
+          <label htmlFor={sliderId}>{t('Prefix length /{prefix}', { prefix })}</label>
           <input id={sliderId} type="range" min={0} max={MAX_PREFIX} value={prefix} onChange={(e) => onPrefix(Number(e.target.value))} />
         </div>
         <p className="examples small">
-          Examples:{' '}
+          {t('Examples:')}{' '}
           {EXAMPLES.map((ex) => (
             <button key={ex} type="button" className="link-button mono" onClick={() => onText(ex)}>
               {ex}
@@ -265,15 +266,15 @@ export default function Ipv6Tool() {
       {address !== undefined && (
         <>
           <section aria-labelledby="h-bits">
-            <h2 id="h-bits">Bits</h2>
+            <h2 id="h-bits">{t('Bits')}</h2>
             <Bits value={address} prefix={prefix} />
             <p className="legend small">
-              <span className="bit net">1</span> prefix bits (first {prefix}) <span className="bit host">0</span> interface bits (last {MAX_PREFIX - prefix})
+              <span className="bit net">1</span> {t('prefix bits (first {n})', { n: prefix })} <span className="bit host">0</span> {t('interface bits (last {n})', { n: MAX_PREFIX - prefix })}
             </p>
           </section>
 
           <section aria-labelledby="h-result">
-            <h2 id="h-result">Result</h2>
+            <h2 id="h-result">{t('Result')}</h2>
             <Results address={address} prefix={prefix} typed={text} />
           </section>
 
@@ -283,7 +284,7 @@ export default function Ipv6Tool() {
       )}
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

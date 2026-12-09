@@ -1,4 +1,5 @@
 import type { Source } from '../../shared/schema';
+import { t } from '../../i18n/lang';
 import { formatIpv4, maskOf, subnet, type Ipv4, type Subnet } from '../subnet/logic';
 
 export interface Need {
@@ -46,8 +47,8 @@ export function plan(network: Ipv4, prefix: number, needs: Need[], allow31: bool
   const end = base + 2 ** (32 - prefix);
   const sized = needs.map((need, index) => ({ need, index, p: prefixFor(need.hosts, allow31) }));
   for (const s of sized) {
-    if (!Number.isInteger(s.need.hosts) || s.need.hosts < 1) return { ok: false, error: `"${s.need.name || `Network ${s.index + 1}`}" needs a host count of at least 1.`, allocations: [] };
-    if (s.p === undefined) return { ok: false, error: `"${s.need.name}" needs ${s.need.hosts} hosts; no IPv4 subnet is that large.`, allocations: [] };
+    if (!Number.isInteger(s.need.hosts) || s.need.hosts < 1) return { ok: false, error: t('"{name}" needs a host count of at least 1.', { name: s.need.name || t('Network {n}', { n: s.index + 1 }) }), allocations: [] };
+    if (s.p === undefined) return { ok: false, error: t('"{name}" needs {n} hosts; no IPv4 subnet is that large.', { name: s.need.name, n: s.need.hosts }), allocations: [] };
   }
   const order = [...sized].sort((a, b) => a.p! - b.p! || a.index - b.index);
   const allocations: Allocation[] = [];
@@ -59,7 +60,14 @@ export function plan(network: Ipv4, prefix: number, needs: Need[], allow31: bool
       const needed = order.reduce((n, o) => n + 2 ** (32 - o.p!), 0);
       return {
         ok: false,
-        error: `${formatIpv4(base)}/${prefix} has ${(end - base).toLocaleString('en-US')} addresses, but the networks need ${needed.toLocaleString('en-US')} in total. "${s.need.name}" (/${s.p}, ${size.toLocaleString('en-US')} addresses) no longer fits. Use a larger block or fewer hosts.`,
+        error: t('{block} has {have} addresses, but the networks need {need} in total. "{name}" (/{p}, {size} addresses) no longer fits. Use a larger block or fewer hosts.', {
+          block: `${formatIpv4(base)}/${prefix}`,
+          have: (end - base).toLocaleString('en-US'),
+          need: needed.toLocaleString('en-US'),
+          name: s.need.name,
+          p: s.p!,
+          size: size.toLocaleString('en-US'),
+        }),
         allocations,
       };
     }

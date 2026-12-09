@@ -5,9 +5,13 @@ import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import './styles.css';
 import { App } from './app/App';
+import { loadLang, splitLang } from './i18n/lang';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+// A German address loads the German strings before the first render.
+void loadLang(splitLang(window.location.hash).lang).then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 );

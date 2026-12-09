@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { localize, setLangFromHash, splitLang } from '../i18n/lang';
+import { loadLang, localize, setLangFromHash, splitLang } from '../i18n/lang';
 
 /**
  * Hash routes work on any static host:
@@ -99,10 +99,12 @@ export function useHashRoute(): Route {
     return parseRoute(window.location.hash);
   });
   useEffect(() => {
-    const onChange = () => {
+    const apply = () => {
       setLangFromHash(window.location.hash);
       setRoute(parseRoute(window.location.hash));
     };
+    // Switching to German loads its strings first, so the page does not flash in English.
+    const onChange = () => void loadLang(splitLang(window.location.hash).lang).then(apply);
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);

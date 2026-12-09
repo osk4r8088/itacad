@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceList } from '../../shared/components/SourceList';
 import { href } from '../../app/router';
 import { RATES, SOURCES, UNITS, bdp, convert, duration, num, scaleFor, transfer, unitById, windowLimit, type Framing } from './logic';
@@ -46,18 +47,18 @@ function Units() {
   const group = (kind: string) => rows.filter((r) => r.kind === kind);
   return (
     <section aria-labelledby="h-units">
-      <h2 id="h-units">Bits, bytes and prefixes</h2>
+      <h2 id="h-units">{t('Bits, bytes and prefixes')}</h2>
       <div className="tool-input">
-        <NumberField label="Amount" value={value} onChange={setValue}>
-          <Select label="Unit" value={from} options={UNITS.map((u) => u.id)} onChange={setFrom} />
+        <NumberField label={t('Amount')} value={value} onChange={setValue}>
+          <Select label={t('Unit')} value={from} options={UNITS.map((u) => u.id)} onChange={setFrom} />
         </NumberField>
       </div>
       {rows.length > 0 && (
         <div className="bw-units">
           {[
-            ['Bits', 'bit'],
-            ['Bytes, decimal (SI)', 'decimal'],
-            ['Bytes, binary (IEC)', 'binary'],
+            [t('Bits'), 'bit'],
+            [t('Bytes, decimal (SI)'), 'decimal'],
+            [t('Bytes, binary (IEC)'), 'binary'],
           ].map(([title, kind]) => (
             <table key={kind} className="kv">
               <caption>{title}</caption>
@@ -93,64 +94,65 @@ function Transfer() {
   const fileBytes = (size * unitById(sizeUnit).bits) / 8;
   const framing: Framing = { mtu, ipv6, timestamps, vlan };
   const valid = size > 0 && speed > 0 && mtu >= 1280 && mtu <= 9216;
-  const t = valid ? transfer(fileBytes, bps, framing) : undefined;
+  const res = valid ? transfer(fileBytes, bps, framing) : undefined;
   return (
     <section aria-labelledby="h-transfer">
-      <h2 id="h-transfer">Transfer time</h2>
+      <h2 id="h-transfer">{t('Transfer time')}</h2>
       <div className="tool-input">
-        <NumberField label="File size" value={size} onChange={setSize}>
-          <Select label="Size unit" value={sizeUnit} options={UNITS.filter((u) => u.kind !== 'bit').map((u) => u.id)} onChange={setSizeUnit} />
+        <NumberField label={t('File size')} value={size} onChange={setSize}>
+          <Select label={t('Size unit')} value={sizeUnit} options={UNITS.filter((u) => u.kind !== 'bit').map((u) => u.id)} onChange={setSizeUnit} />
         </NumberField>
-        <NumberField label="Link speed" value={speed} onChange={setSpeed}>
-          <Select label="Speed unit" value={speedUnit} options={RATES.map((r) => r.id)} onChange={setSpeedUnit} />
+        <NumberField label={t('Link speed')} value={speed} onChange={setSpeed}>
+          <Select label={t('Speed unit')} value={speedUnit} options={RATES.map((r) => r.id)} onChange={setSpeedUnit} />
         </NumberField>
-        <NumberField label="MTU (1280 to 9216)" value={mtu} onChange={setMtu} step="1" />
+        <NumberField label={t('MTU (1280 to 9216)')} value={mtu} onChange={setMtu} step="1" />
         <div className="bw-checks">
-          <Check label="IPv6 (40-octet header)" checked={ipv6} onChange={setIpv6} />
-          <Check label="TCP timestamps (12 octets)" checked={timestamps} onChange={setTimestamps} />
-          <Check label="VLAN tag (4 octets)" checked={vlan} onChange={setVlan} />
+          <Check label={t('IPv6 (40-octet header)')} checked={ipv6} onChange={setIpv6} />
+          <Check label={t('TCP timestamps (12 octets)')} checked={timestamps} onChange={setTimestamps} />
+          <Check label={t('VLAN tag (4 octets)')} checked={vlan} onChange={setVlan} />
         </div>
       </div>
-      {!valid && <p className="notice">Enter a size and speed above zero and an MTU between 1280 (the IPv6 minimum) and 9216 (common jumbo frames).</p>}
-      {t && (
+      {!valid && <p className="notice">{t('Enter a size and speed above zero and an MTU between 1280 (the IPv6 minimum) and 9216 (common jumbo frames).')}</p>}
+      {res && (
         <>
           <table className="kv">
             <tbody>
               <tr>
-                <th scope="row">Time at the raw link speed</th>
+                <th scope="row">{t('Time at the raw link speed')}</th>
                 <td>
-                  {duration(t.raw)} <span className="muted">(size in bits divided by the speed)</span>
+                  {duration(res.raw)} <span className="muted">{t('(size in bits divided by the speed)')}</span>
                 </td>
               </tr>
               <tr>
-                <th scope="row">With protocol overhead</th>
+                <th scope="row">{t('With protocol overhead')}</th>
                 <td>
-                  <strong>{duration(t.withOverhead)}</strong> <span className="muted">at a goodput of {rate(t.goodput)}</span>
+                  <strong>{duration(res.withOverhead)}</strong> <span className="muted">{t('at a goodput of {rate}', { rate: rate(res.goodput) })}</span>
                 </td>
               </tr>
               <tr>
-                <th scope="row">Full-sized segments</th>
+                <th scope="row">{t('Full-sized segments')}</th>
                 <td>
-                  {t.segments.toLocaleString('en-US')} <span className="muted">of {t.seg.payload} octets of data each</span>
+                  {res.segments.toLocaleString('en-US')} <span className="muted">{t('of {n} octets of data each', { n: res.seg.payload })}</span>
                 </td>
               </tr>
             </tbody>
           </table>
-          <div className="bw-frame" aria-label={`One segment on the wire: ${t.seg.wire} octets, of which ${t.seg.payload} are data`}>
+          <div className="bw-frame" aria-label={t('One segment on the wire: {wire} octets, of which {data} are data', { wire: res.seg.wire, data: res.seg.payload })}>
             {[
-              ['Preamble, SFD, gap', t.seg.phy, 'kind-phy'],
-              ['Ethernet', t.seg.ethernet, 'kind-link'],
-              [ipv6 ? 'IPv6' : 'IPv4', t.seg.ip, 'kind-internet'],
-              ['TCP', t.seg.tcp, 'kind-transport'],
-              ['Data', t.seg.payload, 'kind-application'],
+              [t('Preamble, SFD, gap'), res.seg.phy, 'kind-phy'],
+              ['Ethernet', res.seg.ethernet, 'kind-link'],
+              [ipv6 ? 'IPv6' : 'IPv4', res.seg.ip, 'kind-internet'],
+              ['TCP', res.seg.tcp, 'kind-transport'],
+              [t('Data'), res.seg.payload, 'kind-application'],
             ].map(([label, n, cls]) => (
-              <span key={label as string} className={`bw-part ${cls}`} style={{ flexGrow: n as number }} title={`${label}: ${n} octets`}>
+              <span key={label as string} className={`bw-part ${cls}`} style={{ flexGrow: n as number }} title={t('{label}: {n} octets', { label: label as string, n: n as number })}>
                 {label} {n}
               </span>
             ))}
           </div>
           <p className="small muted">
-            One full segment on the wire: {t.seg.wire} octets for {t.seg.payload} octets of data, {(t.seg.efficiency * 100).toFixed(1)} %. Not counted: the handshake, slow start at the beginning, acknowledgments in the other direction, retransmissions and the overhead of TLS. Real transfers are therefore a little slower still.
+            {t('One full segment on the wire: {wire} octets for {data} octets of data, {percent} %.', { wire: res.seg.wire, data: res.seg.payload, percent: (res.seg.efficiency * 100).toFixed(1) })}{' '}
+            {t('Not counted: the handshake, slow start at the beginning, acknowledgments in the other direction, retransmissions and the overhead of TLS. Real transfers are therefore a little slower still.')}
           </p>
         </>
       )}
@@ -170,43 +172,45 @@ function Window() {
   const limit = windowLimit(win, rtt / 1000);
   return (
     <section aria-labelledby="h-window">
-      <h2 id="h-window">Window and round-trip time</h2>
+      <h2 id="h-window">{t('Window and round-trip time')}</h2>
       <div className="tool-input">
-        <NumberField label="Link speed" value={speed} onChange={setSpeed}>
-          <Select label="Speed unit" value={speedUnit} options={RATES.map((r) => r.id)} onChange={setSpeedUnit} />
+        <NumberField label={t('Link speed')} value={speed} onChange={setSpeed}>
+          <Select label={t('Speed unit')} value={speedUnit} options={RATES.map((r) => r.id)} onChange={setSpeedUnit} />
         </NumberField>
-        <NumberField label="Round-trip time (ms)" value={rtt} onChange={setRtt} />
-        <NumberField label="TCP window (octets)" value={win} onChange={setWin} step="1" />
+        <NumberField label={t('Round-trip time (ms)')} value={rtt} onChange={setRtt} />
+        <NumberField label={t('TCP window (octets)')} value={win} onChange={setWin} step="1" />
       </div>
-      {!valid && <p className="notice">Enter values above zero.</p>}
+      {!valid && <p className="notice">{t('Enter values above zero.')}</p>}
       {valid && (
         <table className="kv">
           <tbody>
             <tr>
-              <th scope="row">Bandwidth-delay product</th>
+              <th scope="row">{t('Bandwidth-delay product')}</th>
               <td>
-                <strong>{bytes(product)}</strong> <span className="muted">({Math.round(product).toLocaleString('en-US')} octets in flight to keep the link busy)</span>
+                <strong>{bytes(product)}</strong> <span className="muted">{t('({n} octets in flight to keep the link busy)', { n: Math.round(product).toLocaleString('en-US') })}</span>
               </td>
             </tr>
             <tr>
-              <th scope="row">Window scaling needed</th>
+              <th scope="row">{t('Window scaling needed')}</th>
               <td>
                 {shift === undefined
-                  ? 'More than window scaling allows (shift 14, about 1 GiB): use several connections.'
+                  ? t('More than window scaling allows (shift 14, about 1 GiB): use several connections.')
                   : shift === 0
-                    ? 'None: the 16-bit window field (65,535 octets) is enough.'
-                    : `A shift of at least ${shift}: 65,535 x 2^${shift} = ${(65535 * 2 ** shift).toLocaleString('en-US')} octets.`}{' '}
+                    ? t('None: the 16-bit window field (65,535 octets) is enough.')
+                    : t('A shift of at least {shift}: 65,535 x 2^{shift} = {n} octets.', { shift, n: (65535 * 2 ** shift).toLocaleString('en-US') })}{' '}
                 <span className="muted">
-                  See the window scale option in the <a href={href.exchange('tcp', 1)}>TCP handshake</a>.
+                  {t('See the window scale option in the')} <a href={href.exchange('tcp', 1)}>{t('TCP handshake')}</a>.
                 </span>
               </td>
             </tr>
             <tr>
-              <th scope="row">Throughput with this window</th>
+              <th scope="row">{t('Throughput with this window')}</th>
               <td>
                 <strong>{rate(Math.min(limit, bps))}</strong>{' '}
                 <span className="muted">
-                  {limit < bps ? `limited by the window: ${((limit / bps) * 100).toFixed(1)} % of the link. One window per round trip: window / RTT = ${rate(limit)}.` : 'the window is large enough; the link is the limit.'}
+                  {limit < bps
+                    ? t('limited by the window: {percent} % of the link. One window per round trip: window / RTT = {rate}.', { percent: ((limit / bps) * 100).toFixed(1), rate: rate(limit) })
+                    : t('the window is large enough; the link is the limit.')}
                 </span>
               </td>
             </tr>
@@ -224,13 +228,13 @@ function Window() {
 export default function BandwidthTool() {
   return (
     <div className="index tool bandwidth-tool">
-      <h1>Bandwidth calculator</h1>
-      <p className="lead">Everyday questions about data rates without unit mistakes: bits or bytes, decimal or binary prefixes, how long a transfer really takes, and why a fast link can still be slow over a long distance.</p>
+      <h1>{t('Bandwidth calculator')}</h1>
+      <p className="lead">{t('Everyday questions about data rates without unit mistakes: bits or bytes, decimal or binary prefixes, how long a transfer really takes, and why a fast link can still be slow over a long distance.')}</p>
       <Units />
       <Transfer />
       <Window />
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

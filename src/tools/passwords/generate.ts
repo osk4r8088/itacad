@@ -1,4 +1,5 @@
 import type { Source } from '../../shared/schema';
+import { t } from '../../i18n/lang';
 
 /** Random source: fills the array with random values. In the browser this is crypto.getRandomValues. */
 export type RandomFill = (array: Uint32Array<ArrayBuffer>) => Uint32Array<ArrayBuffer>;
@@ -95,25 +96,24 @@ export function secondsToExhaust(bits: number, rate: number): number {
 }
 
 export function formatDuration(seconds: number): string {
-  if (seconds < 1) return 'less than a second';
-  const units: [string, number][] = [
-    ['century', 100 * 365.25 * 86400],
-    ['year', 365.25 * 86400],
-    ['month', (365.25 / 12) * 86400],
-    ['day', 86400],
-    ['hour', 3600],
-    ['minute', 60],
-    ['second', 1],
+  if (seconds < 1) return t('less than a second');
+  const units: [string, string, number][] = [
+    [t('{n} century'), t('{n} centuries'), 100 * 365.25 * 86400],
+    [t('{n} year'), t('{n} years'), 365.25 * 86400],
+    [t('{n} month'), t('{n} months'), (365.25 / 12) * 86400],
+    [t('{n} day'), t('{n} days'), 86400],
+    [t('{n} hour'), t('{n} hours'), 3600],
+    [t('{n} minute'), t('{n} minutes'), 60],
+    [t('{n} second'), t('{n} seconds'), 1],
   ];
-  if (seconds >= 1e4 * units[0][1]) return 'centuries';
-  for (const [name, size] of units) {
+  if (seconds >= 1e4 * units[0][2]) return t('centuries');
+  for (const [one, many, size] of units) {
     if (seconds >= size) {
       const n = Math.floor(seconds / size);
-      const plural = name === 'century' ? 'centuries' : `${name}s`;
-      return `${n.toLocaleString('en-US')} ${n === 1 ? name : plural}`;
+      return (n === 1 ? one : many).replace('{n}', n.toLocaleString('en-US'));
     }
   }
-  return 'less than a second';
+  return t('less than a second');
 }
 
 export const SOURCES: Source[] = [

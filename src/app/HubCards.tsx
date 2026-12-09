@@ -18,15 +18,15 @@ export function HubCards({ entries, link }: { entries: HubEntry[]; link: (id: st
           <li key={e.id}>
             {e.status === 'ready' ? (
               <a className="card" href={link(e.id)}>
-                <strong>{e.title}</strong>
-                <span>{e.summary}</span>
+                <strong>{t(e.title)}</strong>
+                <span>{t(e.summary)}</span>
                 <LevelBadge level={e.level} />
                 <VisitedTag entry={{ entry: e.id }} />
               </a>
             ) : (
               <a className="card planned" href={e.issue ? `${ISSUES_URL}/${e.issue}` : ISSUES_URL} title={t('Planned, opens the issue on GitHub')}>
-                <strong>{e.title}</strong>
-                <span>{e.summary}</span>
+                <strong>{t(e.title)}</strong>
+                <span>{t(e.summary)}</span>
                 <span className="tag">{e.issue ? t('Planned, issue #{n}', { n: e.issue }) : t('Planned')}</span>
               </a>
             )}

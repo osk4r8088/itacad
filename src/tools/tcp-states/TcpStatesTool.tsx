@@ -1,17 +1,19 @@
 import { useState } from 'react';
+import { t as tr } from '../../i18n/lang';
 import { SourceLink, SourceList } from '../../shared/components/SourceList';
 import { href } from '../../app/router';
 import { tcpStepNumbers } from './steps';
 import { available, next, SCENARIOS, SOURCES, STATE_INFO, TRANSITIONS, run, type Context, type State, type Transition } from './logic';
 import { EDGES, NODE, NODES, VIEW } from './diagram';
 
-const KIND_LABEL = { user: 'Application', segment: 'Segment arrives', timer: 'Timer' } as const;
+// A function, so the labels follow the language of the page.
+const kindLabel = (kind: Transition['kind']) => ({ user: tr('Application'), segment: tr('Segment arrives'), timer: tr('Timer') })[kind];
 
 function Diagram({ state, options, last, visited, onTake }: { state: State; options: Transition[]; last?: Transition; visited: Set<State>; onTake: (t: Transition) => void }) {
   const byId = new Map(TRANSITIONS.map((t) => [t.id, t]));
   const optionIds = new Set(options.map((o) => o.id));
   return (
-    <svg className="tcp-diagram" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={`TCP state diagram. Current state: ${state}.`}>
+    <svg className="tcp-diagram" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={tr('TCP state diagram. Current state: {state}.', { state })}>
       <defs>
         {['plain', 'option', 'last'].map((k) => (
           <marker key={k} id={`arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -79,50 +81,50 @@ export default function TcpStatesTool() {
 
   return (
     <div className="index tool tcp-states-tool">
-      <h1>TCP state machine</h1>
-      <p className="lead">Every TCP connection moves through these states. Start at CLOSED and choose what happens next: a call of the application, an arriving segment or a timer. The diagram follows RFC 9293, Figure 5.</p>
+      <h1>{tr('TCP state machine')}</h1>
+      <p className="lead">{tr('Every TCP connection moves through these states. Start at CLOSED and choose what happens next: a call of the application, an arriving segment or a timer. The diagram follows RFC 9293, Figure 5.')}</p>
 
       <div className="tcp-layout">
         <div className="tcp-diagram-wrap">
           <Diagram state={state} options={options} last={last} visited={visited} onTake={take} />
           <p className="legend small muted">
-            <span className="key option" /> possible now <span className="key last" /> last step <span className="key extra" /> not drawn in the RFC figure. Labels: event, then action.
+            <span className="key option" /> {tr('possible now')} <span className="key last" /> {tr('last step')} <span className="key extra" /> {tr('not drawn in the RFC figure. Labels: event, then action.')}
           </p>
         </div>
 
         <div className="tcp-panel">
           <section aria-live="polite" aria-labelledby="h-state" className="tcp-current">
             <h2 id="h-state">
-              <span className="muted small">Current state</span> {state}
+              <span className="muted small">{tr('Current state')}</span> {state}
             </h2>
             <p>{STATE_INFO[state].about}</p>
             {last && (
               <p className="small">
-                <strong>Last step:</strong> {last.event}
+                <strong>{tr('Last step:')}</strong> {last.event}
                 {last.action ? ` / ${last.action}` : ''}. {last.about}
               </p>
             )}
           </section>
 
           <section aria-labelledby="h-next">
-            <h2 id="h-next">What can happen now</h2>
+            <h2 id="h-next">{tr('What can happen now')}</h2>
             <ul className="tcp-options">
               {options.map((t) => (
                 <li key={t.id}>
                   <button type="button" className="tcp-option" onClick={() => take(t)}>
-                    <span className={`kind kind-${t.kind}`}>{KIND_LABEL[t.kind]}</span>
+                    <span className={`kind kind-${t.kind}`}>{kindLabel(t.kind)}</span>
                     <span className="mono">
                       {t.event}
                       {t.action ? ` / ${t.action}` : ''}
                     </span>
-                    <span className="to">to {t.to}</span>
+                    <span className="to">{tr('to {state}', { state: t.to })}</span>
                   </button>
                   <p className="small muted">
                     {t.about} <SourceLink source={t.source} />
                     {t.exchange && steps[t.exchange.step] && (
                       <>
                         {' '}
-                        <a href={href.exchange('tcp', steps[t.exchange.step])}>See it in the TCP exchange, step {steps[t.exchange.step]}</a>
+                        <a href={href.exchange('tcp', steps[t.exchange.step])}>{tr('See it in the TCP exchange, step {n}', { n: steps[t.exchange.step] })}</a>
                       </>
                     )}
                   </p>
@@ -132,12 +134,12 @@ export default function TcpStatesTool() {
           </section>
 
           <section aria-labelledby="h-path">
-            <h2 id="h-path">Path</h2>
+            <h2 id="h-path">{tr('Path')}</h2>
             <ol className="tcp-path small">
               <li className="mono">CLOSED</li>
               {path.map((t, i) => (
                 <li key={i}>
-                  <button type="button" className="link-button" onClick={() => setPath(path.slice(0, i + 1))} title="Go back to this state">
+                  <button type="button" className="link-button" onClick={() => setPath(path.slice(0, i + 1))} title={tr('Go back to this state')}>
                     {t.to}
                   </button>{' '}
                   <span className="muted">
@@ -148,14 +150,14 @@ export default function TcpStatesTool() {
               ))}
             </ol>
             <button type="button" onClick={() => (setPath([]), setScenario(null))} disabled={path.length === 0}>
-              Start over
+              {tr('Start over')}
             </button>
           </section>
         </div>
       </div>
 
       <section aria-labelledby="h-scenarios">
-        <h2 id="h-scenarios">Scenarios</h2>
+        <h2 id="h-scenarios">{tr('Scenarios')}</h2>
         <ul className="cards">
           {SCENARIOS.map((s) => (
             <li key={s.id}>
@@ -185,7 +187,7 @@ export default function TcpStatesTool() {
       </section>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{tr('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

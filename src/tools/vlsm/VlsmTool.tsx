@@ -1,18 +1,18 @@
 import { useId, useMemo, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceList } from '../../shared/components/SourceList';
 import { formatIpv4, maskOf, parseInput, toBits } from '../subnet/logic';
 import { plan, SOURCES, type Allocation, type Free, type Need } from './logic';
 
-const EXAMPLE: { block: string; needs: Need[] } = {
-  block: '192.168.10.0/24',
-  needs: [
-    { name: 'Sales', hosts: 100 },
-    { name: 'Engineering', hosts: 50 },
-    { name: 'HR', hosts: 25 },
-    { name: 'Link to branch A', hosts: 2 },
-    { name: 'Link to branch B', hosts: 2 },
-  ],
-};
+const EXAMPLE_BLOCK = '192.168.10.0/24';
+// A function, so the example names follow the language of the page.
+const exampleNeeds = (): Need[] => [
+  { name: t('Sales'), hosts: 100 },
+  { name: t('Engineering'), hosts: 50 },
+  { name: t('HR'), hosts: 25 },
+  { name: t('Link to branch A'), hosts: 2 },
+  { name: t('Link to branch B'), hosts: 2 },
+];
 
 const n = (v: number) => v.toLocaleString('en-US');
 const cidr = (net: number, p: number) => `${formatIpv4(net)}/${p}`;
@@ -27,7 +27,7 @@ function BitRow({ label, value, blockPrefix, prefix }: { label: string; value: n
   return (
     <tr>
       <th scope="row">{label}</th>
-      <td className="bits" aria-label={`${cidr(value, prefix)}: ${blockPrefix} block bits, ${prefix - blockPrefix} subnet bits, ${32 - prefix} host bits`}>
+      <td className="bits" aria-label={t('{cidr}: {block} block bits, {subnet} subnet bits, {host} host bits', { cidr: cidr(value, prefix), block: blockPrefix, subnet: prefix - blockPrefix, host: 32 - prefix })}>
         {[0, 1, 2, 3].map((octet) => (
           <span key={octet} className="octet" aria-hidden="true">
             {bits
@@ -54,18 +54,18 @@ function BitRow({ label, value, blockPrefix, prefix }: { label: string; value: n
 function BlockMap({ base, total, allocations, free }: { base: number; total: number; allocations: Allocation[]; free: Free[] }) {
   const parts = [
     ...allocations.map((a) => ({ start: a.subnet.network, size: a.subnet.total, label: a.need.name, cidr: cidr(a.subnet.network, a.subnet.prefix), free: false })),
-    ...free.map((f) => ({ start: f.network, size: 2 ** (32 - f.prefix), label: 'free', cidr: cidr(f.network, f.prefix), free: true })),
+    ...free.map((f) => ({ start: f.network, size: 2 ** (32 - f.prefix), label: t('free'), cidr: cidr(f.network, f.prefix), free: true })),
   ].sort((a, b) => a.start - b.start);
   return (
-    <div className="vlsm-map" role="list" aria-label="Address block from first to last address">
+    <div className="vlsm-map" role="list" aria-label={t('Address block from first to last address')}>
       {parts.map((p) => (
-        <div key={p.start} role="listitem" className={`vlsm-seg${p.free ? ' free' : ''}`} style={{ flexGrow: p.size, flexBasis: 0 }} title={`${p.label}: ${p.cidr}, ${n(p.size)} addresses`}>
+        <div key={p.start} role="listitem" className={`vlsm-seg${p.free ? ' free' : ''}`} style={{ flexGrow: p.size, flexBasis: 0 }} title={t('{label}: {cidr}, {n} addresses', { label: p.label, cidr: p.cidr, n: n(p.size) })}>
           <span className="vlsm-seg-name">{p.label}</span>
           <span className="vlsm-seg-cidr mono">{p.cidr}</span>
         </div>
       ))}
       <span className="visually-hidden">
-        From {formatIpv4(base)} to {formatIpv4(base + total - 1)}.
+        {t('From {first} to {last}.', { first: formatIpv4(base), last: formatIpv4(base + total - 1) })}
       </span>
     </div>
   );
@@ -73,9 +73,9 @@ function BlockMap({ base, total, allocations, free }: { base: number; total: num
 
 /** VLSM planner: one block, many subnets of different sizes. */
 export default function VlsmTool() {
-  const [blockText, setBlockText] = useState(EXAMPLE.block);
-  const [rows, setRows] = useState<Row[]>(EXAMPLE.needs.map((r, i) => ({ ...r, key: i })));
-  const [nextKey, setNextKey] = useState(EXAMPLE.needs.length);
+  const [blockText, setBlockText] = useState(EXAMPLE_BLOCK);
+  const [rows, setRows] = useState<Row[]>(() => exampleNeeds().map((r, i) => ({ ...r, key: i })));
+  const [nextKey, setNextKey] = useState(() => exampleNeeds().length);
   const [allow31, setAllow31] = useState(false);
   const blockId = useId();
   const checkId = useId();
@@ -88,46 +88,46 @@ export default function VlsmTool() {
 
   const update = (key: number, patch: Partial<Need>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const add = () => {
-    setRows((rs) => [...rs, { key: nextKey, name: `Network ${rs.length + 1}`, hosts: 10 }]);
+    setRows((rs) => [...rs, { key: nextKey, name: t('Network {n}', { n: rs.length + 1 }), hosts: 10 }]);
     setNextKey((k) => k + 1);
   };
 
   return (
     <div className="index tool vlsm-tool">
-      <h1>VLSM subnet planner</h1>
-      <p className="lead">Split one address block into subnets of different sizes. Enter the block and how many hosts each network needs; the planner gives every network the smallest subnet that fits, largest first.</p>
+      <h1>{t('VLSM subnet planner')}</h1>
+      <p className="lead">{t('Split one address block into subnets of different sizes. Enter the block and how many hosts each network needs; the planner gives every network the smallest subnet that fits, largest first.')}</p>
 
       <div className="tool-input">
         <div className="field">
-          <label htmlFor={blockId}>Address block</label>
+          <label htmlFor={blockId}>{t('Address block')}</label>
           <input id={blockId} className="mono" value={blockText} onChange={(e) => setBlockText(e.target.value)} spellCheck={false} autoComplete="off" aria-invalid={!blockOk} />
         </div>
         <div className="field check">
           <input id={checkId} type="checkbox" checked={allow31} onChange={(e) => setAllow31(e.target.checked)} />
-          <label htmlFor={checkId}>Use /31 for networks with 2 hosts (point-to-point links, RFC 3021)</label>
+          <label htmlFor={checkId}>{t('Use /31 for networks with 2 hosts (point-to-point links, RFC 3021)')}</label>
         </div>
       </div>
       {!block.ok && <p className="notice" role="alert">{block.error}</p>}
       {block.ok && block.prefix === undefined && (
         <p className="notice" role="alert">
-          Add a prefix length to the block, for example {formatIpv4(block.address)}/24.
+          {t('Add a prefix length to the block, for example {example}.', { example: `${formatIpv4(block.address)}/24` })}
         </p>
       )}
       {blockOk && base !== block.address && (
         <p className="muted small">
-          {formatIpv4(block.address)} is not the first address of a /{prefix}; the planner uses the block {cidr(base, prefix)}.
+          {t('{address} is not the first address of a /{prefix}; the planner uses the block {block}.', { address: formatIpv4(block.address), prefix, block: cidr(base, prefix) })}
         </p>
       )}
 
       <section aria-labelledby="h-needs">
-        <h2 id="h-needs">Networks</h2>
+        <h2 id="h-needs">{t('Networks')}</h2>
         <table className="vlsm-needs">
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Hosts needed</th>
+              <th scope="col">{t('Name')}</th>
+              <th scope="col">{t('Hosts needed')}</th>
               <th scope="col">
-                <span className="visually-hidden">Remove</span>
+                <span className="visually-hidden">{t('Remove')}</span>
               </th>
             </tr>
           </thead>
@@ -135,11 +135,11 @@ export default function VlsmTool() {
             {rows.map((r, i) => (
               <tr key={r.key}>
                 <td>
-                  <input aria-label={`Name of network ${i + 1}`} value={r.name} onChange={(e) => update(r.key, { name: e.target.value })} />
+                  <input aria-label={t('Name of network {n}', { n: i + 1 })} value={r.name} onChange={(e) => update(r.key, { name: e.target.value })} />
                 </td>
                 <td>
                   <input
-                    aria-label={`Hosts needed in ${r.name || `network ${i + 1}`}`}
+                    aria-label={t('Hosts needed in {name}', { name: r.name || t('network {n}', { n: i + 1 }) })}
                     type="number"
                     min={1}
                     inputMode="numeric"
@@ -148,8 +148,8 @@ export default function VlsmTool() {
                   />
                 </td>
                 <td>
-                  <button type="button" className="link-button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={`Remove ${r.name || `network ${i + 1}`}`}>
-                    Remove
+                  <button type="button" className="link-button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} aria-label={t('Remove {name}', { name: r.name || t('network {n}', { n: i + 1 }) })}>
+                    {t('Remove')}
                   </button>
                 </td>
               </tr>
@@ -158,7 +158,7 @@ export default function VlsmTool() {
         </table>
         <p>
           <button type="button" onClick={add}>
-            Add network
+            {t('Add network')}
           </button>
         </p>
       </section>
@@ -172,29 +172,29 @@ export default function VlsmTool() {
       {result?.ok && result.allocations.length > 0 && (
         <>
           <section aria-labelledby="h-map">
-            <h2 id="h-map">Block map</h2>
+            <h2 id="h-map">{t('Block map')}</h2>
             <BlockMap base={base} total={result.total} allocations={result.allocations} free={result.free} />
             <p className="small muted">
-              {n(result.used)} of {n(result.total)} addresses allocated, {n(result.allocations.reduce((s, a) => s + a.wasted, 0))} of them usable but not needed.{' '}
-              {result.free.length > 0 ? `Free: ${result.free.map((f) => cidr(f.network, f.prefix)).join(', ')}.` : 'No free space left.'}
+              {t('{used} of {total} addresses allocated, {unused} of them usable but not needed.', { used: n(result.used), total: n(result.total), unused: n(result.allocations.reduce((s, a) => s + a.wasted, 0)) })}{' '}
+              {result.free.length > 0 ? t('Free: {list}.', { list: result.free.map((f) => cidr(f.network, f.prefix)).join(', ') }) : t('No free space left.')}
             </p>
           </section>
 
           <section aria-labelledby="h-plan">
-            <h2 id="h-plan">Subnets</h2>
-            <p className="small muted">In the order they were allocated: largest first.</p>
+            <h2 id="h-plan">{t('Subnets')}</h2>
+            <p className="small muted">{t('In the order they were allocated: largest first.')}</p>
             <div className="table-scroll">
               <table className="vlsm-plan">
                 <thead>
                   <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Needed</th>
-                    <th scope="col">Subnet</th>
-                    <th scope="col">Mask</th>
-                    <th scope="col">Usable hosts</th>
-                    <th scope="col">Broadcast</th>
-                    <th scope="col">Size</th>
-                    <th scope="col">Unused</th>
+                    <th scope="col">{t('Name')}</th>
+                    <th scope="col">{t('Needed')}</th>
+                    <th scope="col">{t('Subnet')}</th>
+                    <th scope="col">{t('Mask')}</th>
+                    <th scope="col">{t('Usable hosts')}</th>
+                    <th scope="col">{t('Broadcast')}</th>
+                    <th scope="col">{t('Size')}</th>
+                    <th scope="col">{t('Unused')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -204,10 +204,10 @@ export default function VlsmTool() {
                       <td>{n(a.need.hosts)}</td>
                       <td className="mono">{cidr(a.subnet.network, a.subnet.prefix)}</td>
                       <td className="mono">{formatIpv4(a.subnet.mask)}</td>
-                      <td className="mono">{a.subnet.hosts === 2 && a.subnet.rule === 'point-to-point' ? `${formatIpv4(a.subnet.firstHost)}, ${formatIpv4(a.subnet.lastHost)}` : `${formatIpv4(a.subnet.firstHost)} to ${formatIpv4(a.subnet.lastHost)}`}</td>
-                      <td className="mono">{a.subnet.rule === 'normal' ? formatIpv4(a.subnet.broadcast) : <span className="muted">none</span>}</td>
+                      <td className="mono">{a.subnet.hosts === 2 && a.subnet.rule === 'point-to-point' ? `${formatIpv4(a.subnet.firstHost)}, ${formatIpv4(a.subnet.lastHost)}` : t('{first} to {last}', { first: formatIpv4(a.subnet.firstHost), last: formatIpv4(a.subnet.lastHost) })}</td>
+                      <td className="mono">{a.subnet.rule === 'normal' ? formatIpv4(a.subnet.broadcast) : <span className="muted">{t('none')}</span>}</td>
                       <td>
-                        {n(a.subnet.total)} <span className="muted">({n(a.subnet.hosts)} usable)</span>
+                        {n(a.subnet.total)} <span className="muted">{t('({n} usable)', { n: n(a.subnet.hosts) })}</span>
                       </td>
                       <td>{n(a.wasted)}</td>
                     </tr>
@@ -218,11 +218,11 @@ export default function VlsmTool() {
           </section>
 
           <section aria-labelledby="h-bits">
-            <h2 id="h-bits">Boundaries in bits</h2>
+            <h2 id="h-bits">{t('Boundaries in bits')}</h2>
             <div className="table-scroll">
               <table className="bit-table">
                 <tbody>
-                  <BitRow label="Block" value={base} blockPrefix={prefix} prefix={prefix} />
+                  <BitRow label={t('Block')} value={base} blockPrefix={prefix} prefix={prefix} />
                   {result.allocations.map((a) => (
                     <BitRow key={a.index} label={a.need.name} value={a.subnet.network} blockPrefix={prefix} prefix={a.subnet.prefix} />
                   ))}
@@ -230,7 +230,7 @@ export default function VlsmTool() {
               </table>
             </div>
             <p className="legend small">
-              <span className="bit bit-fixed">1</span> bits of the block (first {prefix}) <span className="bit net">1</span> bits that pick the subnet inside it <span className="bit host">0</span> host bits
+              <span className="bit bit-fixed">1</span> {t('bits of the block (first {n})', { n: prefix })} <span className="bit net">1</span> {t('bits that pick the subnet inside it')} <span className="bit host">0</span> {t('host bits')}
             </p>
           </section>
         </>
@@ -253,7 +253,7 @@ export default function VlsmTool() {
       </div>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

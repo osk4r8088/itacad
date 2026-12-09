@@ -1,4 +1,5 @@
 import type { Source } from '../../shared/schema';
+import { t as tr } from '../../i18n/lang';
 
 // Numbers are stored as the raw bit pattern of a fixed width (unsigned BigInt 0 .. 2^width - 1).
 // "Signed" only changes how the pattern is read as a decimal number: two's complement.
@@ -45,8 +46,7 @@ export type ParseResult = { ok: true; pattern: bigint } | { ok: false; error: st
  */
 export function parse(text: string, base: Base, w: Width, signed: boolean): ParseResult {
   let t = text.trim().replace(/[\s_]/g, '');
-  const name = BASES.find((b) => b.base === base)!.name.toLowerCase();
-  if (!t) return { ok: false, error: `Enter a ${name} number.` };
+  if (!t) return { ok: false, error: { 2: tr('Enter a binary number.'), 8: tr('Enter an octal number.'), 10: tr('Enter a decimal number.'), 16: tr('Enter a hexadecimal number.') }[base] };
   let negative = false;
   if (base === 10 && t.startsWith('-')) {
     negative = true;
@@ -54,21 +54,26 @@ export function parse(text: string, base: Base, w: Width, signed: boolean): Pars
   }
   t = t.replace(PREFIX[base], '');
   if (!DIGITS[base].test(t)) {
-    const allowed = { 2: '0 and 1', 8: '0 to 7', 10: '0 to 9', 16: '0 to 9 and a to f' }[base];
-    return { ok: false, error: `Not a ${name} number: use the digits ${allowed}.` };
+    const error = {
+      2: tr('Not a binary number: use the digits 0 and 1.'),
+      8: tr('Not an octal number: use the digits 0 to 7.'),
+      10: tr('Not a decimal number: use the digits 0 to 9.'),
+      16: tr('Not a hexadecimal number: use the digits 0 to 9 and a to f.'),
+    }[base];
+    return { ok: false, error };
   }
   const prefix = { 2: '0b', 8: '0o', 10: '', 16: '0x' }[base];
   const magnitude = BigInt(prefix + t);
   if (base === 10) {
     const value = negative ? -magnitude : magnitude;
-    if (negative && !signed) return { ok: false, error: 'Negative numbers need a signed interpretation. Switch on "Signed (two\'s complement)".' };
+    if (negative && !signed) return { ok: false, error: tr('Negative numbers need a signed interpretation. Switch on "Signed (two\'s complement)".') };
     if (!fits(value, w, signed)) {
-      const range = signed ? `${minSigned(w)} to ${maxSigned(w)}` : `0 to ${maxUnsigned(w)}`;
-      return { ok: false, error: `${value} does not fit into ${w} bits ${signed ? 'signed' : 'unsigned'} (range ${range}).` };
+      const vars = { value: String(value), w, min: String(signed ? minSigned(w) : 0n), max: String(signed ? maxSigned(w) : maxUnsigned(w)) };
+      return { ok: false, error: signed ? tr('{value} does not fit into {w} bits signed (range {min} to {max}).', vars) : tr('{value} does not fit into {w} bits unsigned (range {min} to {max}).', vars) };
     }
     return { ok: true, pattern: toPattern(value, w) };
   }
-  if (magnitude > maxUnsigned(w)) return { ok: false, error: `This needs ${magnitude.toString(2).length} bits, more than ${w}. Choose a larger width.` };
+  if (magnitude > maxUnsigned(w)) return { ok: false, error: tr('This needs {n} bits, more than {w}. Choose a larger width.', { n: magnitude.toString(2).length, w }) };
   return { ok: true, pattern: magnitude };
 }
 

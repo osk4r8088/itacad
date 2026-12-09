@@ -1,4 +1,5 @@
 import type { Source } from '../../shared/schema';
+import { t } from '../../i18n/lang';
 import { eui64, formatIpv6, multicastMac, parseIpv6, solicitedNode } from '../../shared/lib/ipv6';
 import { parseMac } from '../../shared/lib/encode';
 
@@ -34,14 +35,14 @@ export type ParseResult = { ok: true; address: Ipv6; prefix?: number } | { ok: f
 /** Accepts an address with an optional /prefix and an optional %zone, which is ignored. */
 export function parseInput(text: string): ParseResult {
   const trimmed = text.trim().replace(/^\[(.*)\](\/\d+)?$/, '$1$2');
-  if (!trimmed) return { ok: false, error: 'Enter an IPv6 address, for example 2001:db8::1/64.' };
+  if (!trimmed) return { ok: false, error: t('Enter an IPv6 address, for example 2001:db8::1/64.') };
   const match = /^([0-9a-fA-F:.]+)(?:%[\w.-]+)?(?:\/(\S*))?$/.exec(trimmed);
-  if (!match) return { ok: false, error: 'An IPv6 address has hex digits separated by colons, for example 2001:db8::1. A prefix length goes after a slash: 2001:db8::/32.' };
+  if (!match) return { ok: false, error: t('An IPv6 address has hex digits separated by colons, for example 2001:db8::1. A prefix length goes after a slash: 2001:db8::/32.') };
   let address: Ipv6;
   try {
     address = toBigint(parseIpv6(match[1]));
   } catch {
-    return { ok: false, error: `"${match[1]}" is not a valid IPv6 address: eight groups of up to four hex digits, with "::" at most once for a run of zero groups.` };
+    return { ok: false, error: t('"{text}" is not a valid IPv6 address: eight groups of up to four hex digits, with "::" at most once for a run of zero groups.', { text: match[1] }) };
   }
   if (match[2] === undefined) return { ok: true, address };
   if (!/^\d{1,3}$/.test(match[2]) || Number(match[2]) > MAX_PREFIX) return { ok: false, error: `"/${match[2]}" is not a prefix length: use 0 to 128.` };

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceList } from '../../shared/components/SourceList';
 import { BASES, bits, bytesBigEndian, changeWidth, flipBit, format, maxSigned, maxUnsigned, minSigned, parse, SOURCES, valueOf, weight, WIDTHS, type Base, type Width } from './logic';
 
@@ -10,13 +11,14 @@ interface Example {
   pattern: bigint;
 }
 
-const EXAMPLES: Example[] = [
-  { label: '0x0800', about: 'EtherType of IPv4', width: 16, signed: false, pattern: 0x0800n },
-  { label: '192.0.2.1', about: 'An IPv4 address is a 32-bit number', width: 32, signed: false, pattern: 0xc0000201n },
-  { label: '255.255.255.192', about: 'Subnet mask /26', width: 32, signed: false, pattern: 0xffffffc0n },
-  { label: '65535', about: 'Highest port number, 16 bits', width: 16, signed: false, pattern: 0xffffn },
-  { label: '-1', about: 'All bits set, read as signed', width: 8, signed: true, pattern: 0xffn },
-  { label: '-128', about: 'Smallest 8-bit signed number', width: 8, signed: true, pattern: 0x80n },
+// A function, so the descriptions follow the language of the page.
+const examples = (): Example[] => [
+  { label: '0x0800', about: t('EtherType of IPv4'), width: 16, signed: false, pattern: 0x0800n },
+  { label: '192.0.2.1', about: t('An IPv4 address is a 32-bit number'), width: 32, signed: false, pattern: 0xc0000201n },
+  { label: '255.255.255.192', about: t('Subnet mask /26'), width: 32, signed: false, pattern: 0xffffffc0n },
+  { label: '65535', about: t('Highest port number, 16 bits'), width: 16, signed: false, pattern: 0xffffn },
+  { label: '-1', about: t('All bits set, read as signed'), width: 8, signed: true, pattern: 0xffn },
+  { label: '-128', about: t('Smallest 8-bit signed number'), width: 8, signed: true, pattern: 0x80n },
 ];
 
 const hex2 = (n: number) => n.toString(16).padStart(2, '0');
@@ -46,35 +48,35 @@ export default function NumbersTool() {
     setPattern(r.pattern);
     setWidth(w);
     setDraft(null);
-    setNotice(r.truncated ? `${value} does not fit into ${w} bits, so only the lowest ${w} bits are kept.` : null);
+    setNotice(r.truncated ? t('{value} does not fit into {w} bits, so only the lowest {w} bits are kept.', { value: String(value), w }) : null);
   };
 
   const onSigned = (s: boolean) => {
     setSigned(s);
     setDraft(null);
-    setNotice(s !== signed && valueOf(pattern, width, s) !== value ? `Same bits, read ${s ? 'as two\'s complement' : 'as unsigned'}: the decimal value changes.` : null);
+    setNotice(s !== signed && valueOf(pattern, width, s) !== value ? (s ? t('Same bits, read as two\'s complement: the decimal value changes.') : t('Same bits, read as unsigned: the decimal value changes.')) : null);
   };
 
   const setBits = bitList.map((b, i) => (b ? width - 1 - i : -1)).filter((i) => i >= 0);
 
   return (
     <div className="index tool numbers-tool">
-      <h1>Number converter</h1>
-      <p className="lead">Type in any field, the others follow. Click a bit to flip it. Choose the width and whether the bits are read as a signed number.</p>
+      <h1>{t('Number converter')}</h1>
+      <p className="lead">{t('Type in any field, the others follow. Click a bit to flip it. Choose the width and whether the bits are read as a signed number.')}</p>
 
       <div className="tool-input numbers-input">
         <fieldset className="field segmented">
-          <legend>Width</legend>
+          <legend>{t('Width')}</legend>
           {WIDTHS.map((w) => (
             <label key={w}>
               <input type="radio" name="width" checked={width === w} onChange={() => onWidth(w)} />
-              {w} bits
+              {t('{bits} bits', { bits: w })}
             </label>
           ))}
         </fieldset>
         <label className="check">
           <input type="checkbox" checked={signed} onChange={(e) => onSigned(e.target.checked)} />
-          Signed (two's complement)
+          {t('Signed (two\'s complement)')}
         </label>
 
         {BASES.map((b) => {
@@ -84,7 +86,7 @@ export default function NumbersTool() {
           return (
             <div key={b.base} className={`field${b.base === 2 ? ' wide' : ''}`}>
               <label htmlFor={id}>
-                {b.name}
+                {t(b.name)}
                 {b.prefix && <span className="muted"> ({b.prefix})</span>}
               </label>
               <input
@@ -109,8 +111,8 @@ export default function NumbersTool() {
         })}
 
         <p className="examples small">
-          Examples:{' '}
-          {EXAMPLES.map((ex) => (
+          {t('Examples:')}{' '}
+          {examples().map((ex) => (
             <button
               key={ex.label}
               type="button"
@@ -133,8 +135,8 @@ export default function NumbersTool() {
       {notice && <p className="notice muted">{notice}</p>}
 
       <section aria-labelledby="h-bits">
-        <h2 id="h-bits">Bits</h2>
-        <div className="bit-buttons" role="group" aria-label={`${width} bits, most significant first`}>
+        <h2 id="h-bits">{t('Bits')}</h2>
+        <div className="bit-buttons" role="group" aria-label={t('{n} bits, most significant first', { n: width })}>
           {Array.from({ length: width / 8 }, (_, octet) => (
             <div key={octet} className="bit-octet">
               {bitList.slice(octet * 8, octet * 8 + 8).map((b, i) => {
@@ -146,8 +148,8 @@ export default function NumbersTool() {
                     type="button"
                     className={`bit-button${b ? ' set' : ''}${signed && index === width - 1 ? ' sign' : ''}`}
                     aria-pressed={b === 1}
-                    aria-label={`Bit ${index}, weight ${w}`}
-                    title={`Bit ${index}, weight ${w}${signed && index === width - 1 ? ' (sign bit)' : ''}`}
+                    aria-label={t('Bit {n}, weight {w}', { n: index, w: String(w) })}
+                    title={`${t('Bit {n}, weight {w}', { n: index, w: String(w) })}${signed && index === width - 1 ? ` ${t('(sign bit)')}` : ''}`}
                     onClick={() => {
                       setPattern(flipBit(pattern, index));
                       setDraft(null);
@@ -163,8 +165,8 @@ export default function NumbersTool() {
           ))}
         </div>
         <p className="small muted">
-          Small numbers are bit positions; bit 0 is the least significant.
-          {signed && ' The highlighted sign bit has the negative weight -2^' + (width - 1) + '.'}
+          {t('Small numbers are bit positions; bit 0 is the least significant.')}
+          {signed && ` ${t('The highlighted sign bit has the negative weight -2^{n}.', { n: width - 1 })}`}
         </p>
         <p className="sum mono">
           {setBits.length === 0 ? '0' : setBits.map((i) => weight(i, width, signed).toString()).join(' + ').replace(/\+ -/g, '- ')} = {value.toString()}
@@ -172,35 +174,35 @@ export default function NumbersTool() {
       </section>
 
       <section aria-labelledby="h-bytes">
-        <h2 id="h-bytes">Bytes</h2>
+        <h2 id="h-bytes">{t('Bytes')}</h2>
         <table className="kv">
           <tbody>
             <tr>
-              <th scope="row">Range of this width</th>
-              <td className="mono">{signed ? `${minSigned(width)} to ${maxSigned(width)}` : `0 to ${maxUnsigned(width)}`}</td>
+              <th scope="row">{t('Range of this width')}</th>
+              <td className="mono">{t('{first} to {last}', { first: String(signed ? minSigned(width) : 0n), last: String(signed ? maxSigned(width) : maxUnsigned(width)) })}</td>
             </tr>
             {width > 8 && (
               <>
                 <tr>
-                  <th scope="row">Big endian (network byte order)</th>
+                  <th scope="row">{t('Big endian (network byte order)')}</th>
                   <td className="mono">{bytes.map(hex2).join(' ')}</td>
                 </tr>
                 <tr>
-                  <th scope="row">Little endian (x86, ARM memory)</th>
+                  <th scope="row">{t('Little endian (x86, ARM memory)')}</th>
                   <td className="mono">{[...bytes].reverse().map(hex2).join(' ')}</td>
                 </tr>
               </>
             )}
             {width === 32 && (
               <tr>
-                <th scope="row">As IPv4 address</th>
+                <th scope="row">{t('As IPv4 address')}</th>
                 <td className="mono">{bytes.join('.')}</td>
               </tr>
             )}
             <tr>
-              <th scope="row">As ASCII</th>
+              <th scope="row">{t('As ASCII')}</th>
               <td className="mono">
-                {bytes.map((b) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.')).join('')} <span className="muted">(non-printable octets shown as .)</span>
+                {bytes.map((b) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.')).join('')} <span className="muted">{t('(non-printable octets shown as .)')}</span>
               </td>
             </tr>
           </tbody>
@@ -223,7 +225,7 @@ export default function NumbersTool() {
       </section>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceLink, SourceList } from '../../shared/components/SourceList';
 import { classify, formatIpv4, historicalClass, MAX_PREFIX, parseInput, roleOf, SOURCES, subnet, toBits, type Ipv4, type Subnet } from './logic';
 
@@ -44,21 +45,21 @@ function Results({ s }: { s: Subnet }) {
     <table className="kv">
       <tbody>
         <tr>
-          <th scope="row">Network address</th>
+          <th scope="row">{t('Network address')}</th>
           <td className="mono">
             {formatIpv4(s.network)}/{s.prefix}
           </td>
         </tr>
         <tr>
-          <th scope="row">Broadcast address</th>
-          <td className="mono">{s.rule === 'normal' ? formatIpv4(s.broadcast) : <span className="muted">none ({s.rule === 'single-host' ? 'single host' : 'point-to-point link'})</span>}</td>
+          <th scope="row">{t('Broadcast address')}</th>
+          <td className="mono">{s.rule === 'normal' ? formatIpv4(s.broadcast) : <span className="muted">{s.rule === 'single-host' ? t('none (single host)') : t('none (point-to-point link)')}</span>}</td>
         </tr>
         <tr>
-          <th scope="row">Host range</th>
-          <td className="mono">{s.hosts === 1 ? formatIpv4(s.firstHost) : `${formatIpv4(s.firstHost)} to ${formatIpv4(s.lastHost)}`}</td>
+          <th scope="row">{t('Host range')}</th>
+          <td className="mono">{s.hosts === 1 ? formatIpv4(s.firstHost) : t('{first} to {last}', { first: formatIpv4(s.firstHost), last: formatIpv4(s.lastHost) })}</td>
         </tr>
         <tr>
-          <th scope="row">Usable hosts</th>
+          <th scope="row">{t('Usable hosts')}</th>
           <td>
             {n(s.hosts)}
             {s.rule === 'normal' && (
@@ -70,7 +71,7 @@ function Results({ s }: { s: Subnet }) {
           </td>
         </tr>
         <tr>
-          <th scope="row">Addresses in block</th>
+          <th scope="row">{t('Addresses in block')}</th>
           <td>
             {n(s.total)}{' '}
             <span className="muted">
@@ -79,35 +80,35 @@ function Results({ s }: { s: Subnet }) {
           </td>
         </tr>
         <tr>
-          <th scope="row">Subnet mask</th>
+          <th scope="row">{t('Subnet mask')}</th>
           <td className="mono">{formatIpv4(s.mask)}</td>
         </tr>
         <tr>
-          <th scope="row">Wildcard mask</th>
+          <th scope="row">{t('Wildcard mask')}</th>
           <td className="mono">{formatIpv4(s.wildcard)}</td>
         </tr>
         <tr>
-          <th scope="row">This address is</th>
+          <th scope="row">{t('This address is')}</th>
           <td>
-            {role === 'host' ? 'a host address' : role === 'network' ? 'the network address, not usable for a host' : 'the broadcast address, not usable for a host'}
+            {role === 'host' ? t('a host address') : role === 'network' ? t('the network address, not usable for a host') : t('the broadcast address, not usable for a host')}
           </td>
         </tr>
         <tr>
-          <th scope="row">Address type</th>
+          <th scope="row">{t('Address type')}</th>
           <td>
             {special ? (
               <>
                 {special.name} <span className="muted">({formatIpv4(special.network)}/{special.prefix}, <SourceLink source={special.source} />)</span>
               </>
             ) : (
-              'Public unicast'
+              t('Public unicast')
             )}
           </td>
         </tr>
         <tr>
-          <th scope="row">Historical class</th>
+          <th scope="row">{t('Historical class')}</th>
           <td>
-            {historicalClass(s.address)} <span className="muted">(before CIDR, see below)</span>
+            {historicalClass(s.address)} <span className="muted">{t('(before CIDR, see below)')}</span>
           </td>
         </tr>
       </tbody>
@@ -164,12 +165,12 @@ export default function SubnetTool() {
 
   return (
     <div className="index tool subnet-tool">
-      <h1>Subnet calculator</h1>
-      <p className="lead">Enter an IPv4 address with a prefix length or subnet mask. Move the slider to see how the boundary between network and host bits changes the subnet.</p>
+      <h1>{t('Subnet calculator')}</h1>
+      <p className="lead">{t('Enter an IPv4 address with a prefix length or subnet mask. Move the slider to see how the boundary between network and host bits changes the subnet.')}</p>
 
       <div className="tool-input">
         <div className="field">
-          <label htmlFor={inputId}>Address</label>
+          <label htmlFor={inputId}>{t('Address')}</label>
           <input
             id={inputId}
             className="mono"
@@ -182,11 +183,11 @@ export default function SubnetTool() {
           />
         </div>
         <div className="field">
-          <label htmlFor={sliderId}>Prefix length /{prefix}</label>
+          <label htmlFor={sliderId}>{t('Prefix length /{prefix}', { prefix })}</label>
           <input id={sliderId} type="range" min={0} max={MAX_PREFIX} value={prefix} onChange={(e) => onPrefix(Number(e.target.value))} />
         </div>
         <p className="examples small">
-          Examples:{' '}
+          {t('Examples:')}{' '}
           {EXAMPLES.map((ex) => (
             <button key={ex} type="button" className="link-button mono" onClick={() => onText(ex)}>
               {ex}
@@ -204,24 +205,24 @@ export default function SubnetTool() {
       {s && (
         <>
           <section aria-labelledby="h-bits">
-            <h2 id="h-bits">Bits</h2>
+            <h2 id="h-bits">{t('Bits')}</h2>
             <div className="table-scroll">
               <table className="bit-table">
                 <tbody>
-                  <BitRow label="Address" value={s.address} prefix={s.prefix} />
-                  <BitRow label="Mask" value={s.mask} prefix={s.prefix} />
-                  <BitRow label="Network" value={s.network} prefix={s.prefix} />
-                  <BitRow label="Broadcast" value={s.broadcast} prefix={s.prefix} />
+                  <BitRow label={t('Address')} value={s.address} prefix={s.prefix} />
+                  <BitRow label={t('Mask')} value={s.mask} prefix={s.prefix} />
+                  <BitRow label={t('Network')} value={s.network} prefix={s.prefix} />
+                  <BitRow label={t('Broadcast')} value={s.broadcast} prefix={s.prefix} />
                 </tbody>
               </table>
             </div>
             <p className="legend small">
-              <span className="bit net">1</span> network bits (first {s.prefix}) <span className="bit host">0</span> host bits (last {MAX_PREFIX - s.prefix})
+              <span className="bit net">1</span> {t('network bits (first {n})', { n: s.prefix })} <span className="bit host">0</span> {t('host bits (last {n})', { n: MAX_PREFIX - s.prefix })}
             </p>
           </section>
 
           <section aria-labelledby="h-result">
-            <h2 id="h-result">Result</h2>
+            <h2 id="h-result">{t('Result')}</h2>
             <Results s={s} />
           </section>
 
@@ -230,7 +231,7 @@ export default function SubnetTool() {
       )}
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

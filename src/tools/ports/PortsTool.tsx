@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceLink, SourceList } from '../../shared/components/SourceList';
 import { href } from '../../app/router';
 import { CATEGORIES, PORTS, RANGES, rangeOf, search, SOURCES, type Category, type Query } from './data';
@@ -11,26 +12,26 @@ function PortCard({ port, onShow }: { port: number; onShow: (text: string) => vo
   return (
     <div className="port-card" aria-live="polite">
       <h2>
-        Port {port} <span className="muted small">{range.name}</span>
+        {t('Port {n}', { n: port })} <span className="muted small">{t(range.name)}</span>
       </h2>
       <p className="small">
-        Range {range.span}. {range.about}
+        {t('Range {span}.', { span: t(range.span) })} {t(range.about)}
       </p>
       {entry ? (
         <p>
-          <strong>{entry.title}</strong> ({entry.service}, {entry.transports.join(' and ')}): {entry.about}
+          <strong>{entry.title}</strong> ({entry.service}, {entry.transports.join(t(' and '))}): {entry.about}
           {entry.related && (
             <>
               {' '}
               <button type="button" className="link-button" onClick={() => onShow(String(entry.related))}>
-                See port {entry.related}
+                {t('See port {n}', { n: entry.related })}
               </button>
             </>
           )}
         </p>
       ) : (
         <p className="small">
-          Not in this list of common ports. Look it up in the <a href={IANA_SEARCH}>IANA registry</a>; many ports are unassigned or used by applications without registration.
+          {t('Not in this list of common ports. Look it up in the')} <a href={IANA_SEARCH}>{t('IANA registry')}</a>{t('; many ports are unassigned or used by applications without registration.')}
         </p>
       )}
     </div>
@@ -48,30 +49,30 @@ export default function PortsTool() {
 
   return (
     <div className="index tool ports-tool">
-      <h1>Well-known ports</h1>
-      <p className="lead">The ports you meet most often in networks, with their transport, purpose and the specification that assigns them. Type a number to see which range it belongs to.</p>
+      <h1>{t('Well-known ports')}</h1>
+      <p className="lead">{t('The ports you meet most often in networks, with their transport, purpose and the specification that assigns them. Type a number to see which range it belongs to.')}</p>
 
       <div className="tool-input ports-input">
         <div className="field wide">
-          <label htmlFor={searchId}>Port or name</label>
+          <label htmlFor={searchId}>{t('Port or name')}</label>
           <input id={searchId} type="search" value={query.text} onChange={(e) => setQuery({ ...query, text: e.target.value })} placeholder="443, dns, mail ..." autoComplete="off" spellCheck={false} />
         </div>
         <fieldset className="field segmented">
-          <legend>Transport</legend>
-          {(['all', 'TCP', 'UDP'] as const).map((t) => (
-            <label key={t}>
-              <input type="radio" name="transport" checked={query.transport === t} onChange={() => setQuery({ ...query, transport: t })} />
-              {t === 'all' ? 'All' : t}
+          <legend>{t('Transport')}</legend>
+          {(['all', 'TCP', 'UDP'] as const).map((tp) => (
+            <label key={tp}>
+              <input type="radio" name="transport" checked={query.transport === tp} onChange={() => setQuery({ ...query, transport: tp })} />
+              {tp === 'all' ? t('All') : tp}
             </label>
           ))}
         </fieldset>
         <div className="field">
-          <label htmlFor={categoryId}>Category</label>
+          <label htmlFor={categoryId}>{t('Category')}</label>
           <select id={categoryId} value={query.category} onChange={(e) => setQuery({ ...query, category: e.target.value as 'all' | Category })}>
-            <option value="all">All categories</option>
+            <option value="all">{t('All categories')}</option>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {t(c)}
               </option>
             ))}
           </select>
@@ -81,25 +82,25 @@ export default function PortsTool() {
       {number !== undefined && number <= 65535 && <PortCard port={number} onShow={show} />}
       {number !== undefined && number > 65535 && (
         <p className="notice" role="alert">
-          Ports are 16-bit numbers: the highest is 65535.
+          {t('Ports are 16-bit numbers: the highest is 65535.')}
         </p>
       )}
 
       <section aria-labelledby="h-list">
         <h2 id="h-list">
-          {results.length === PORTS.length ? `All ${PORTS.length} ports` : `${results.length} of ${PORTS.length} ports`}
+          {results.length === PORTS.length ? t('All {n} ports', { n: PORTS.length }) : t('{n} of {total} ports', { n: results.length, total: PORTS.length })}
         </h2>
         {results.length === 0 ? (
-          <p className="muted">No port matches.</p>
+          <p className="muted">{t('No port matches.')}</p>
         ) : (
           <table className="ports-table">
             <thead>
               <tr>
-                <th scope="col">Port</th>
-                <th scope="col">Service</th>
-                <th scope="col">Transport</th>
-                <th scope="col">What it is</th>
-                <th scope="col">Source</th>
+                <th scope="col">{t('Port')}</th>
+                <th scope="col">{t('Service')}</th>
+                <th scope="col">{t('Transport')}</th>
+                <th scope="col">{t('What it is')}</th>
+                <th scope="col">{t('Source')}</th>
               </tr>
             </thead>
             <tbody>
@@ -117,14 +118,14 @@ export default function PortsTool() {
                       <>
                         {' '}
                         <button type="button" className="link-button" onClick={() => show(String(p.related))}>
-                          Port {p.related}
+                          {t('Port {n}', { n: p.related })}
                         </button>
                       </>
                     )}
                     {p.exchange && (
                       <>
                         {' '}
-                        <a href={href.exchange(p.exchange)}>See the exchange</a>
+                        <a href={href.exchange(p.exchange)}>{t('See the exchange')}</a>
                       </>
                     )}
                   </td>
@@ -155,7 +156,7 @@ export default function PortsTool() {
       </section>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

@@ -1,4 +1,5 @@
 import type { Source } from '../../shared/schema';
+import { t } from '../../i18n/lang';
 
 /** IPv4 addresses are handled as unsigned 32-bit integers. */
 export type Ipv4 = number;
@@ -45,20 +46,20 @@ export type ParseResult = { ok: true; address: Ipv4; prefix?: number } | { ok: f
 /** Accepts "192.0.2.77", "192.0.2.77/26" or "192.0.2.77 255.255.255.192". */
 export function parseInput(text: string): ParseResult {
   const trimmed = text.trim();
-  if (!trimmed) return { ok: false, error: 'Enter an IPv4 address, for example 192.0.2.77/26.' };
+  if (!trimmed) return { ok: false, error: t('Enter an IPv4 address, for example 192.0.2.77/26.') };
   const match = /^([^\s/]+)\s*(?:\/\s*(\S+)|\s+(\S+))?$/.exec(trimmed);
-  if (!match) return { ok: false, error: 'Use the form 192.0.2.77/26 or 192.0.2.77 255.255.255.192.' };
+  if (!match) return { ok: false, error: t('Use the form 192.0.2.77/26 or 192.0.2.77 255.255.255.192.') };
   const address = parseIpv4(match[1]);
-  if (address === undefined) return { ok: false, error: `"${match[1]}" is not an IPv4 address: four numbers from 0 to 255, separated by dots, without leading zeros.` };
+  if (address === undefined) return { ok: false, error: t('"{text}" is not an IPv4 address: four numbers from 0 to 255, separated by dots, without leading zeros.', { text: match[1] }) };
   if (match[2] !== undefined) {
     if (!/^\d{1,2}$/.test(match[2]) || Number(match[2]) > MAX_PREFIX) return { ok: false, error: `"/${match[2]}" is not a prefix length: use 0 to 32.` };
     return { ok: true, address, prefix: Number(match[2]) };
   }
   if (match[3] !== undefined) {
     const mask = parseIpv4(match[3]);
-    if (mask === undefined) return { ok: false, error: `"${match[3]}" is not a subnet mask.` };
+    if (mask === undefined) return { ok: false, error: t('"{text}" is not a subnet mask.', { text: match[3] }) };
     const prefix = prefixOfMask(mask);
-    if (prefix === undefined) return { ok: false, error: `${match[3]} is not a valid subnet mask: its one bits must be contiguous from the left.` };
+    if (prefix === undefined) return { ok: false, error: t('{text} is not a valid subnet mask: its one bits must be contiguous from the left.', { text: match[3] }) };
     return { ok: true, address, prefix };
   }
   return { ok: true, address };

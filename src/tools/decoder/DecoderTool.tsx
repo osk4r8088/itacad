@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { t } from '../../i18n/lang';
 import type { LayerInstance } from '../../shared/schema';
 import { CaptureView, layerKind, type Selection } from '../../shared/components/PacketView';
 import { segments } from '../../shared/lib/layout';
@@ -51,7 +52,7 @@ function HexView({ bytes, decoded, selection, onSelect }: { bytes: Uint8Array; d
   for (let i = 0; i < bytes.length; i += 16) rows.push(i);
   return (
     <figure className="hex-view">
-      <figcaption className="muted small">All octets of the input. Colors show the layer; click an octet to select its field.</figcaption>
+      <figcaption className="muted small">{t('All octets of the input. Colors show the layer; click an octet to select its field.')}</figcaption>
       <pre
         onClick={(e) => {
           const at = (e.target as HTMLElement).dataset.at;
@@ -113,14 +114,14 @@ export default function DecoderTool() {
 
   return (
     <div className="index tool decoder-tool">
-      <h1>Header decoder</h1>
+      <h1>{t('Header decoder')}</h1>
       <p className="lead">
-        Paste the bytes of a frame, for example copied from Wireshark (Copy as Hex Stream or Hex Dump). The decoder reads Ethernet with 802.1Q VLAN tags, ARP, IPv4, IPv6 with its extension headers, TCP, UDP, ICMP and ICMPv6 with Neighbor Discovery, and inside UDP the application protocols DNS, DHCP and NTP. It checks the checksums and shows every field with its meaning.
+        {t('Paste the bytes of a frame, for example copied from Wireshark (Copy as Hex Stream or Hex Dump). The decoder reads Ethernet with 802.1Q VLAN tags, ARP, IPv4, IPv6 with its extension headers, TCP, UDP, ICMP and ICMPv6 with Neighbor Discovery, and inside UDP the application protocols DNS, DHCP and NTP. It checks the checksums and shows every field with its meaning.')}
       </p>
 
       <div className="tool-input decoder-input">
         <div className="field wide">
-          <label htmlFor={inputId}>Bytes (hex)</label>
+          <label htmlFor={inputId}>{t('Bytes (hex)')}</label>
           <textarea
             id={inputId}
             className="mono"
@@ -134,16 +135,16 @@ export default function DecoderTool() {
           />
         </div>
         <fieldset className="field segmented">
-          <legend>Input starts with</legend>
+          <legend>{t('Input starts with')}</legend>
           {START_OPTIONS.map((o) => (
             <label key={o.id}>
               <input type="radio" name="start" value={o.id} checked={start === o.id} onChange={() => setStart(o.id)} />
-              {o.label}
+              {o.id === 'auto' ? t('Detect') : o.label}
             </label>
           ))}
         </fieldset>
         <p className="examples small">
-          Examples:{' '}
+          {t('Examples:')}{' '}
           {EXAMPLES.map((ex) => (
             <button key={ex.id} type="button" className="link-button" title={ex.about} onClick={() => setText(toHex(parseHexOrEmpty(ex.hex)))}>
               {ex.label}
@@ -162,16 +163,20 @@ export default function DecoderTool() {
         <>
           <section aria-labelledby="h-summary" className="decoder-summary">
             <h2 id="h-summary" className="visually-hidden">
-              Summary
+              {t('Summary')}
             </h2>
             <p>
-              {decoded.octets} octets, read as {decoded.start === 'ipv4' ? 'an IPv4 packet' : decoded.start === 'ipv6' ? 'an IPv6 packet' : 'an Ethernet frame'}: {decoded.layers.map((l) => l.def.short).join(', ')}.
+              {t('{n} octets, read as {what}: {layers}.', {
+                n: decoded.octets,
+                what: decoded.start === 'ipv4' ? t('an IPv4 packet') : decoded.start === 'ipv6' ? t('an IPv6 packet') : t('an Ethernet frame'),
+                layers: decoded.layers.map((l) => l.def.short).join(', '),
+              })}
             </p>
             {decoded.checks.length > 0 && (
               <ul className="checks">
                 {decoded.checks.map((c) => (
                   <li key={c.label} className={c.ok ? 'ok' : 'bad'}>
-                    {c.label}: {c.ok ? 'valid' : 'wrong'}
+                    {c.label}: {c.ok ? t('valid') : t('wrong')}
                   </li>
                 ))}
               </ul>
@@ -180,7 +185,7 @@ export default function DecoderTool() {
               <ul className="issues">
                 {decoded.issues.map((i, n) => (
                   <li key={n} className={`issue-${i.level}`}>
-                    <strong>{i.level === 'error' ? 'Error' : i.level === 'warning' ? 'Warning' : 'Note'}:</strong> {i.text}
+                    <strong>{i.level === 'error' ? t('Error:') : i.level === 'warning' ? t('Warning:') : t('Note:')}</strong> {i.text}
                   </li>
                 ))}
               </ul>
@@ -188,7 +193,7 @@ export default function DecoderTool() {
           </section>
 
           {decoded.layers.length > 0 && (
-            <section aria-label="Decoded layers" className="decoder-capture">
+            <section aria-label={t('Decoded layers')} className="decoder-capture">
               <CaptureView layers={decoded.layers} selection={selection} onSelect={setSelection}>
                 <HexView bytes={parsed.bytes} decoded={decoded} selection={selection} onSelect={setSelection} />
               </CaptureView>

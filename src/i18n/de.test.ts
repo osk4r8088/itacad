@@ -3,7 +3,12 @@ import { de } from './de';
 import { LEVELS } from '../shared/levels';
 import { OSI_LAYERS, TCPIP_LAYERS } from '../shared/layers';
 import { SECTIONS } from '../app/sections';
-import { SECTION_INFO } from '../tools/registry';
+import { SECTION_INFO, TOOLS } from '../tools/registry';
+import { ATTACKS, CHARSETS } from '../tools/passwords/generate';
+import { DICTIONARY_NAMES, PATTERN_NAMES, SCORE_NAMES } from '../tools/passwords/names';
+import { BASES } from '../tools/numbers/logic';
+import { CATEGORIES, RANGES } from '../tools/ports/data';
+import { GROUPS as DNS_GROUPS } from '../tools/dns-records/types';
 import { GROUPS } from '../protocols/catalog';
 import { KIND_LABELS } from '../search/schema';
 
@@ -23,6 +28,17 @@ const dataKeys = [
   ...Object.values(SECTION_INFO).flatMap((s) => [s.title, s.about]),
   ...GROUPS,
   ...Object.values(KIND_LABELS),
+  // Tool cards and the labels tool pages take from their data files.
+  ...TOOLS.flatMap((e) => [e.title, e.summary]),
+  ...Object.values(CHARSETS).map((c) => c.label),
+  ...ATTACKS.flatMap((a) => [a.label, a.about]),
+  ...Object.values(PATTERN_NAMES),
+  ...SCORE_NAMES,
+  ...Object.values(DICTIONARY_NAMES),
+  ...BASES.map((b) => b.name),
+  ...CATEGORIES,
+  ...Object.values(RANGES).flatMap((r) => [r.name, r.span, r.about]),
+  ...DNS_GROUPS,
 ];
 
 describe('German UI strings', () => {

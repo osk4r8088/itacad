@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { t } from '../../i18n/lang';
 import wordListText from './eff_large_wordlist.txt?raw';
 import { SourceList } from '../../shared/components/SourceList';
 import { alphabet, ATTACKS, CHARSETS, entropyBits, formatDuration, generatePassphrase, generatePassword, parseWordList, secondsToExhaust, SOURCES, type CharsetId } from './generate';
@@ -8,12 +9,13 @@ import { DICTIONARY_NAMES, PATTERN_NAMES, SCORE_NAMES } from './names';
 type AnalyzeModule = typeof import('./analyze');
 
 const WORDS = parseWordList(wordListText);
-const SEPARATORS = [
-  { value: '-', label: 'Hyphen' },
-  { value: ' ', label: 'Space' },
-  { value: '.', label: 'Dot' },
-  { value: '_', label: 'Underscore' },
-  { value: '', label: 'None' },
+// A function, so the labels follow the language of the page.
+const separators = () => [
+  { value: '-', label: t('Hyphen') },
+  { value: ' ', label: t('Space') },
+  { value: '.', label: t('Dot') },
+  { value: '_', label: t('Underscore') },
+  { value: '', label: t('None') },
 ];
 
 type Mode = 'passphrase' | 'password';
@@ -30,7 +32,7 @@ function CopyButton({ text }: { text: string }) {
         )
       }
     >
-      {state === 'done' ? 'Copied' : state === 'failed' ? 'Copy failed, select the text' : 'Copy'}
+      {state === 'done' ? t('Copied') : state === 'failed' ? t('Copy failed, select the text') : t('Copy')}
     </button>
   );
 }
@@ -41,8 +43,8 @@ function AttackTimes({ bits }: { bits: number }) {
       <tbody>
         {ATTACKS.map((a) => (
           <tr key={a.id}>
-            <th scope="row" title={a.about}>
-              {a.label}
+            <th scope="row" title={t(a.about)}>
+              {t(a.label)}
             </th>
             <td>{formatDuration(secondsToExhaust(bits, a.rate))}</td>
           </tr>
@@ -77,29 +79,29 @@ function Generator({ onCheck }: { onCheck: (secret: string) => void }) {
 
   return (
     <section className="pw-panel" aria-labelledby="h-gen">
-      <h2 id="h-gen">Generate</h2>
+      <h2 id="h-gen">{t('Generate')}</h2>
       <fieldset className="field segmented">
-        <legend>Type</legend>
+        <legend>{t('Type')}</legend>
         <label>
           <input type="radio" name="mode" checked={mode === 'passphrase'} onChange={() => setMode('passphrase')} />
-          Passphrase
+          {t('Passphrase')}
         </label>
         <label>
           <input type="radio" name="mode" checked={mode === 'password'} onChange={() => setMode('password')} />
-          Password
+          {t('Password')}
         </label>
       </fieldset>
 
       {mode === 'passphrase' ? (
         <div className="pw-options">
           <div className="field">
-            <label htmlFor={ids.words}>Words: {words}</label>
+            <label htmlFor={ids.words}>{t('Words: {n}', { n: words })}</label>
             <input id={ids.words} type="range" min={3} max={10} value={words} onChange={(e) => setWords(Number(e.target.value))} />
           </div>
           <div className="field">
-            <label htmlFor={ids.sep}>Separator</label>
+            <label htmlFor={ids.sep}>{t('Separator')}</label>
             <select id={ids.sep} value={separator} onChange={(e) => setSeparator(e.target.value)}>
-              {SEPARATORS.map((s) => (
+              {separators().map((s) => (
                 <option key={s.label} value={s.value}>
                   {s.label}
                 </option>
@@ -110,20 +112,20 @@ function Generator({ onCheck }: { onCheck: (secret: string) => void }) {
       ) : (
         <div className="pw-options">
           <div className="field">
-            <label htmlFor={ids.length}>Length: {length}</label>
+            <label htmlFor={ids.length}>{t('Length: {n}', { n: length })}</label>
             <input id={ids.length} type="range" min={8} max={64} value={length} onChange={(e) => setLength(Number(e.target.value))} />
           </div>
           <fieldset className="field checks-list">
-            <legend>Characters</legend>
+            <legend>{t('Characters')}</legend>
             {(Object.keys(CHARSETS) as CharsetId[]).map((id) => (
               <label key={id}>
                 <input type="checkbox" checked={sets.includes(id)} onChange={() => toggleSet(id)} />
-                {CHARSETS[id].label}
+                {t(CHARSETS[id].label)}
               </label>
             ))}
             <label>
               <input type="checkbox" checked={avoidLookalikes} onChange={(e) => setAvoidLookalikes(e.target.checked)} />
-              Avoid look-alikes (I l 1 | O 0 o, quotes)
+              {t('Avoid look-alikes (I l 1 | O 0 o, quotes)')}
             </label>
           </fieldset>
         </div>
@@ -136,26 +138,33 @@ function Generator({ onCheck }: { onCheck: (secret: string) => void }) {
           </output>
           <div className="pw-actions">
             <button type="button" onClick={() => setRound(round + 1)}>
-              Generate again
+              {t('Generate again')}
             </button>
             <CopyButton text={result.secret} />
             <button type="button" onClick={() => onCheck(result.secret)}>
-              Check it below
+              {t('Check it below')}
             </button>
           </div>
           <p className="small">
-            <strong>{result.bits.toFixed(1)} bits of entropy:</strong> {result.count} {mode === 'passphrase' ? 'words' : 'characters'}, each one of {result.choices.toLocaleString('en-US')} equally likely choices ({Math.log2(result.choices).toFixed(2)} bits each). {result.secret.length} characters long.
+            <strong>{t('{bits} bits of entropy:', { bits: result.bits.toFixed(1) })}</strong>{' '}
+            {(() => {
+              const vars = { count: result.count, choices: result.choices.toLocaleString('en-US'), each: Math.log2(result.choices).toFixed(2) };
+              return mode === 'passphrase'
+                ? t('{count} words, each one of {choices} equally likely choices ({each} bits each).', vars)
+                : t('{count} characters, each one of {choices} equally likely choices ({each} bits each).', vars);
+            })()}{' '}
+            {t('{n} characters long.', { n: result.secret.length })}
           </p>
           {mode === 'passphrase' && (
             <p className="small muted">
-              Dice rolls for these words: {result.picks.map((p) => `${p.roll} ${p.word}`).join(', ')}. With five real dice per word you can create a passphrase without trusting any computer.
+              {t('Dice rolls for these words: {list}.', { list: result.picks.map((p) => `${p.roll} ${p.word}`).join(', ') })} {t('With five real dice per word you can create a passphrase without trusting any computer.')}
             </p>
           )}
-          <h3>Time to try every possibility</h3>
+          <h3>{t('Time to try every possibility')}</h3>
           <AttackTimes bits={result.bits} />
         </>
       ) : (
-        <p className="notice">Choose at least one character set.</p>
+        <p className="notice">{t('Choose at least one character set.')}</p>
       )}
     </section>
   );
@@ -184,20 +193,20 @@ function Analyzer({ value, onChange }: { value: string; onChange: (v: string) =>
 
   return (
     <section className="pw-panel" aria-labelledby="h-check">
-      <h2 id="h-check">Check a password</h2>
+      <h2 id="h-check">{t('Check a password')}</h2>
       <div className="field">
-        <label htmlFor={id}>Password</label>
+        <label htmlFor={id}>{t('Password')}</label>
         <div className="pw-input">
           <input id={id} className="mono" type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="off" spellCheck={false} />
           <button type="button" onClick={() => setShow(!show)} aria-pressed={show}>
-            {show ? 'Hide' : 'Show'}
+            {show ? t('Hide') : t('Show')}
           </button>
         </div>
-        <span className="small muted">Checked in your browser. Nothing is sent or stored. Still, do not type passwords you actually use.</span>
+        <span className="small muted">{t('Checked in your browser. Nothing is sent or stored. Still, do not type passwords you actually use.')}</span>
       </div>
 
-      {!mod && <p className="small muted">Loading the password dictionaries (about 900 kB)...</p>}
-      {mod === 'failed' && <p className="notice">The password dictionaries could not be loaded. Reload the page to try again.</p>}
+      {!mod && <p className="small muted">{t('Loading the password dictionaries (about 900 kB)...')}</p>}
+      {mod === 'failed' && <p className="notice">{t('The password dictionaries could not be loaded. Reload the page to try again.')}</p>}
 
       {result && (
         <div aria-live="polite">
@@ -207,10 +216,10 @@ function Analyzer({ value, onChange }: { value: string; onChange: (v: string) =>
                 <span key={i} className={i <= result.score ? 'on' : ''} />
               ))}
             </div>
-            <strong>{SCORE_NAMES[result.score]}</strong>
+            <strong>{t(SCORE_NAMES[result.score])}</strong>
             <span className="small muted">
               {' '}
-              score {result.score} of 4, about 10<sup>{result.guessesLog10.toFixed(1)}</sup> guesses
+              {t('score {n} of 4, about', { n: result.score })} 10<sup>{result.guessesLog10.toFixed(1)}</sup> {t('guesses')}
             </span>
           </div>
 
@@ -223,37 +232,42 @@ function Analyzer({ value, onChange }: { value: string; onChange: (v: string) =>
             </ul>
           )}
 
-          <h3>What an attacker sees</h3>
+          <h3>{t('What an attacker sees')}</h3>
           <ol className="pw-parts">
             {result.sequence.map((m, i) => (
               <li key={i} className={`pattern-${m.pattern}`}>
                 <span className="mono token">{m.token}</span>
                 <span className="small">
-                  {PATTERN_NAMES[m.pattern] ?? m.pattern}
+                  {PATTERN_NAMES[m.pattern] ? t(PATTERN_NAMES[m.pattern]) : m.pattern}
                   {m.pattern === 'dictionary' && (
                     <span className="muted">
                       {' '}
-                      ({m.l33t ? 'with substitutions, ' : ''}
-                      {m.reversed ? 'reversed, ' : ''}"{m.matchedWord}", rank {Number(m.rank).toLocaleString('en-US')} in {DICTIONARY_NAMES[String(m.dictionaryName)] ?? String(m.dictionaryName)})
+                      ({m.l33t ? t('with substitutions, ') : ''}
+                      {m.reversed ? t('reversed, ') : ''}"{m.matchedWord}",{' '}
+                      {t('rank {rank} in {list}', {
+                        rank: Number(m.rank).toLocaleString('en-US'),
+                        list: DICTIONARY_NAMES[String(m.dictionaryName)] ? t(DICTIONARY_NAMES[String(m.dictionaryName)]) : String(m.dictionaryName),
+                      })}
+                      )
                     </span>
                   )}
-                  {m.pattern === 'spatial' && <span className="muted"> ({m.graph} layout)</span>}
-                  {m.pattern === 'repeat' && <span className="muted"> ("{String(m.baseToken)}" {m.repeatCount} times)</span>}
+                  {m.pattern === 'spatial' && <span className="muted"> ({t('{name} layout', { name: String(m.graph) })})</span>}
+                  {m.pattern === 'repeat' && <span className="muted"> ({t('"{token}" {n} times', { token: String(m.baseToken), n: Number(m.repeatCount) })})</span>}
                   {m.pattern === 'date' && <span className="muted"> ({m.year})</span>}
                 </span>
               </li>
             ))}
           </ol>
 
-          <h3>Estimated time to crack</h3>
+          <h3>{t('Estimated time to crack')}</h3>
           <table className="kv small">
             <tbody>
               {ATTACKS.map((a, i) => {
                 const key = (['onlineThrottlingXPerHour', 'onlineNoThrottlingXPerSecond', 'offlineSlowHashingXPerSecond', 'offlineFastHashingXPerSecond'] as const)[i];
                 return (
                   <tr key={a.id}>
-                    <th scope="row" title={a.about}>
-                      {a.label}
+                    <th scope="row" title={t(a.about)}>
+                      {t(a.label)}
                     </th>
                     <td>{formatDuration(result.crackTimes[key].seconds)}</td>
                   </tr>
@@ -263,10 +277,14 @@ function Analyzer({ value, onChange }: { value: string; onChange: (v: string) =>
           </table>
 
           <p className="small">
-            <strong>Length:</strong> {length} characters. NIST requires at least 15 for a password that is the only factor, and 8 when a second factor is required.
+            <strong>{t('Length:')}</strong> {t('{n} characters. NIST requires at least 15 for a password that is the only factor, and 8 when a second factor is required.', { n: length })}
           </p>
           <p className="small">
-            <strong>Naive formula vs. patterns:</strong> length times character classes gives {naiveBits(value).toFixed(0)} bits; the pattern-aware estimate is {(result.guessesLog10 * Math.log2(10)).toFixed(0)} bits. The gap is what predictable choices cost.
+            <strong>{t('Naive formula vs. patterns:')}</strong>{' '}
+            {t('length times character classes gives {naive} bits; the pattern-aware estimate is {aware} bits. The gap is what predictable choices cost.', {
+              naive: naiveBits(value).toFixed(0),
+              aware: (result.guessesLog10 * Math.log2(10)).toFixed(0),
+            })}
           </p>
         </div>
       )}
@@ -279,8 +297,8 @@ export default function PasswordsTool() {
   const [check, setCheck] = useState('P@ssw0rd2024!');
   return (
     <div className="index tool passwords-tool">
-      <h1>Passwords</h1>
-      <p className="lead">Generate random passphrases and passwords, and see how an attacker would guess a password: not character by character, but by trying likely words and patterns first.</p>
+      <h1>{t('Passwords')}</h1>
+      <p className="lead">{t('Generate random passphrases and passwords, and see how an attacker would guess a password: not character by character, but by trying likely words and patterns first.')}</p>
 
       <div className="pw-layout">
         <Generator onCheck={setCheck} />
@@ -306,7 +324,7 @@ export default function PasswordsTool() {
       </section>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
         <p className="small muted">The passphrase word list is the EFF Large Wordlist for Passphrases by the Electronic Frontier Foundation, licensed under CC BY 3.0 US.</p>
       </section>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n/lang';
 import { LAYERS, MODELS, OWNER_LABEL } from './responsibility-data';
 
 /** Who manages which layer per service model; selecting a model highlights its column and explains it. */
@@ -9,7 +10,7 @@ export default function ResponsibilityMatrix() {
 
   return (
     <div className="resp-figure">
-      <div className="resp-models" role="group" aria-label="Service model">
+      <div className="resp-models" role="group" aria-label={t('Service model')}>
         {MODELS.map((m, i) => (
           <button key={m.id} type="button" className={`resp-model${i === selected ? ' is-selected' : ''}`} aria-pressed={i === selected} onClick={() => setSelected(i)}>
             {m.name}
@@ -20,7 +21,7 @@ export default function ResponsibilityMatrix() {
         <table className="resp-table">
           <thead>
             <tr>
-              <th scope="col">Layer</th>
+              <th scope="col">{t('Layer')}</th>
               {MODELS.map((m, i) => (
                 <th key={m.id} scope="col" className={i === selected ? 'is-selected' : undefined}>
                   <abbr title={m.name}>{m.short}</abbr>
@@ -34,7 +35,7 @@ export default function ResponsibilityMatrix() {
                 <th scope="row">{l.name}</th>
                 {l.owners.map((o, i) => (
                   <td key={i} className={`resp-cell owner-${o}${i === selected ? ' is-selected' : ''}`}>
-                    {OWNER_LABEL[o]}
+                    {t(OWNER_LABEL[o])}
                   </td>
                 ))}
               </tr>

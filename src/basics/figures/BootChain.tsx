@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { t } from '../../i18n/lang';
 import { DEFAULTS, STAGE_LABEL, boot, faultsFor, type Options, type Stage } from './boot';
 import StepButtons from './StepButtons';
 
 const STAGES: Stage[] = ['firmware', 'loader', 'kernel', 'first'];
-const FAULT_LABEL: Record<string, string> = {
-  noBootEntry: 'No boot entry for this disk (after cloning it)',
-  unsignedLoader: 'A boot loader that is not signed by a trusted key',
-  missingDriver: 'The initramfs lacks the disk driver',
-};
+// A function, so the labels follow the language of the page.
+const faultLabel = (f: string) =>
+  ({
+    noBootEntry: t('No boot entry for this disk (after cloning it)'),
+    unsignedLoader: t('A boot loader that is not signed by a trusted key'),
+    missingDriver: t('The initramfs lacks the disk driver'),
+  })[f];
 
 /** From power-on to login, one step at a time, with things that can break the chain. */
 export default function BootChain() {
@@ -25,7 +28,7 @@ export default function BootChain() {
   return (
     <div className="bt-figure">
       <div className="bt-controls">
-        <div className="bt-group" role="group" aria-label="Operating system">
+        <div className="bt-group" role="group" aria-label={t('Operating system')}>
           {(['linux', 'windows'] as const).map((s) => (
             <button key={s} type="button" className="chip" aria-pressed={o.system === s} onClick={() => set({ system: s, missingDriver: false })}>
               {s === 'linux' ? 'Linux' : 'Windows'}
@@ -33,26 +36,26 @@ export default function BootChain() {
           ))}
         </div>
         <label className="bt-check">
-          <input type="checkbox" checked={o.secureBoot} onChange={(e) => set({ secureBoot: e.target.checked })} /> Secure Boot on
+          <input type="checkbox" checked={o.secureBoot} onChange={(e) => set({ secureBoot: e.target.checked })} /> {t('Secure Boot on')}
         </label>
       </div>
       <fieldset className="bt-faults">
-        <legend>Break something</legend>
+        <legend>{t('Break something')}</legend>
         {faultsFor(o.system).map((f) => (
           <label key={f} className="bt-check">
-            <input type="checkbox" checked={o[f] as boolean} onChange={(e) => set({ [f]: e.target.checked } as Partial<Options>)} /> {FAULT_LABEL[f]}
+            <input type="checkbox" checked={o[f] as boolean} onChange={(e) => set({ [f]: e.target.checked } as Partial<Options>)} /> {faultLabel(f)}
           </label>
         ))}
       </fieldset>
 
-      <ol className="bt-stages" aria-label="Stages">
+      <ol className="bt-stages" aria-label={t('Stages')}>
         {STAGES.map((s) => {
           const reached = steps.slice(0, n + 1).some((x) => x.stage === s);
           const now = current.stage === s;
           const failed = failedAt === s && n === steps.length - 1;
           return (
             <li key={s} className={`bt-stage${reached ? ' is-reached' : ''}${now ? ' is-now' : ''}${failed ? ' is-failed' : ''}`} aria-current={now ? 'step' : undefined}>
-              {STAGE_LABEL[s]}
+              {t(STAGE_LABEL[s])}
             </li>
           );
         })}
@@ -60,13 +63,13 @@ export default function BootChain() {
 
       <div className={`bt-step${current.failed ? ' is-failed' : ''}`} aria-live="polite">
         <span className="bt-who">
-          Step {n + 1} of {steps.length}: {current.who}
+          {t('Step {n} of {count}:', { n: n + 1, count: steps.length })} {current.who}
         </span>
         <p>{current.text}</p>
-        {n === steps.length - 1 && !current.failed && <p className="bt-done">The system has started.</p>}
+        {n === steps.length - 1 && !current.failed && <p className="bt-done">{t('The system has started.')}</p>}
       </div>
       <StepButtons value={n} max={steps.length - 1} onChange={setStep} />
-      <p className="vm-note">The stages follow the table above, on UEFI firmware. Details differ between versions, distributions and boot loaders.</p>
+      <p className="vm-note">{t('The stages follow the table above, on UEFI firmware. Details differ between versions, distributions and boot loaders.')}</p>
     </div>
   );
 }

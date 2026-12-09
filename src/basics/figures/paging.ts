@@ -46,10 +46,10 @@ export const PAGE_TABLES: Record<ProcessId, PageEntry[]> = {
 };
 
 /** What each frame holds, derived from the page tables; frame 0 belongs to the kernel in this picture. */
-export function frameOwners(): { frame: number; owners: string[] }[] {
+export function frameOwners(): { frame: number; owners: { process?: ProcessId; what: string }[] }[] {
   return Array.from({ length: FRAME_COUNT }, (_, frame) => {
-    const owners: string[] = frame === 0 ? ['Kernel'] : [];
-    for (const p of ['A', 'B'] as ProcessId[]) for (const e of PAGE_TABLES[p]) if (e.frame === frame) owners.push(`${p}: ${e.what}`);
+    const owners: { process?: ProcessId; what: string }[] = frame === 0 ? [{ what: 'Kernel' }] : [];
+    for (const p of ['A', 'B'] as ProcessId[]) for (const e of PAGE_TABLES[p]) if (e.frame === frame) owners.push({ process: p, what: e.what });
     return { frame, owners };
   });
 }

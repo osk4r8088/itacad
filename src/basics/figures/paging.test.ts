@@ -42,8 +42,11 @@ describe('the page tables of the picture', () => {
   it('names the owners of every frame', () => {
     const owners = frameOwners();
     expect(owners).toHaveLength(FRAME_COUNT);
-    expect(owners[0].owners).toEqual(['Kernel']);
-    expect(owners[9].owners).toEqual(['A: Shared library code', 'B: Shared library code']);
+    expect(owners[0].owners).toEqual([{ what: 'Kernel' }]);
+    expect(owners[9].owners).toEqual([
+      { process: 'A', what: 'Shared library code' },
+      { process: 'B', what: 'Shared library code' },
+    ]);
   });
 });
 

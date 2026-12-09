@@ -1,16 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { t as tr } from '../../i18n/lang';
 import { PROCESSES, describeTick, simulate, type State } from './scheduler';
 import StepButtons from './StepButtons';
 
 const CORE_CHOICES = [1, 2];
 const SLICE_CHOICES = [1, 2, 4];
 
-const STATE_LABEL: Record<State, string> = {
-  running: 'Running',
-  ready: 'Ready',
-  blocked: 'Blocked',
-  done: 'Finished',
-};
+// A function, so the labels follow the language of the page.
+const stateLabel = (s: State) => ({ running: tr('Running'), ready: tr('Ready'), blocked: tr('Blocked'), done: tr('Finished') })[s];
 
 /** Processes taking turns on one or two cores: a timeline of who runs, who waits and who is blocked. */
 export default function SchedulerTimeline() {
@@ -26,19 +23,19 @@ export default function SchedulerTimeline() {
   return (
     <div className="sch-figure">
       <div className="sch-controls">
-        <div className="vm-choice" role="group" aria-label="Cores">
-          <span>Cores</span>
+        <div className="vm-choice" role="group" aria-label={tr('Cores')}>
+          <span>{tr('Cores')}</span>
           {CORE_CHOICES.map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={cores === c} onClick={() => setCores(c)}>
               {c}
             </button>
           ))}
         </div>
-        <div className="vm-choice" role="group" aria-label="Time slice in ticks">
-          <span>Time slice</span>
+        <div className="vm-choice" role="group" aria-label={tr('Time slice in ticks')}>
+          <span>{tr('Time slice')}</span>
           {SLICE_CHOICES.map((s) => (
             <button key={s} type="button" className="chip" aria-pressed={slice === s} onClick={() => setSlice(s)}>
-              {s} {s === 1 ? 'tick' : 'ticks'}
+              {s === 1 ? tr('1 tick') : tr('{n} ticks', { n: s })}
             </button>
           ))}
         </div>
@@ -54,14 +51,14 @@ export default function SchedulerTimeline() {
 
       <div className="sch-scroll">
         <div className="sch-grid" style={{ gridTemplateColumns: `max-content repeat(${run.ticks.length}, 1.4rem)` }} aria-hidden="true">
-          <span className="sch-label sch-axis">Tick</span>
+          <span className="sch-label sch-axis">{tr('Tick')}</span>
           {run.ticks.map((_, i) => (
             <span key={i} className={`sch-axis${i === t ? ' is-now' : ''}`}>
               {i % 5 === 0 ? i : ''}
             </span>
           ))}
           {Array.from({ length: cores }, (_, c) => (
-            <Row key={`core${c}`} label={`Core ${c + 1}`}>
+            <Row key={`core${c}`} label={tr('Core {n}', { n: c + 1 })}>
               {run.ticks.map((tk, i) => {
                 const id = tk.cores[c];
                 return (
@@ -90,14 +87,14 @@ export default function SchedulerTimeline() {
       <div className="sch-legend" aria-hidden="true">
         {(['running', 'ready', 'blocked', 'done'] as State[]).map((s) => (
           <span key={s}>
-            <span className={`sch-cell sch-${s}`} /> {STATE_LABEL[s]}{s === 'done' ? ' (empty)' : ''}
+            <span className={`sch-cell sch-${s}`} /> {stateLabel(s)}{s === 'done' ? ` ${tr('(empty)')}` : ''}
           </span>
         ))}
       </div>
 
       <StepButtons value={t} max={last} onChange={setTick}>
         <label className="sch-slider">
-          <span>Tick {t} (last {last})</span>
+          <span>{tr('Tick {n} (last {last})', { n: t, last })}</span>
           <input type="range" min={0} max={last} value={t} onChange={(e) => setTick(Number(e.target.value))} />
         </label>
       </StepButtons>
@@ -109,10 +106,10 @@ export default function SchedulerTimeline() {
       </ul>
 
       <p className="sch-stats">
-        All four have finished after {end} ticks. The cores switched between processes {run.switches} times and were busy {Math.round(run.utilization * 100)} % of the time.
+        {tr('All four have finished after {end} ticks. The cores switched between processes {n} times and were busy {percent} % of the time.', { end, n: run.switches, percent: Math.round(run.utilization * 100) })}
       </p>
       <p className="vm-note">
-        Simplified for the picture: plain round robin with one queue and a fixed time slice, and a tick has no fixed length. Real schedulers also weigh priorities and how much processor time each process has had; Linux, for example, began moving to the EEVDF scheduler in version 6.6. Try a slice of 1 against 4, and one core against two.
+        {tr('Simplified for the picture: plain round robin with one queue and a fixed time slice, and a tick has no fixed length. Real schedulers also weigh priorities and how much processor time each process has had; Linux, for example, began moving to the EEVDF scheduler in version 6.6. Try a slice of 1 against 4, and one core against two.')}
       </p>
     </div>
   );

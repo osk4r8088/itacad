@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { t } from '../../i18n/lang';
 import { CERTS, FAULT_LABELS, NO_FAULTS, validate, type Faults, type Level } from './cert-chain';
 
 const ORDER: Level[] = ['root', 'intermediate', 'leaf'];
-const TITLE: Record<Level, string> = { root: 'Root certificate', intermediate: 'Intermediate certificate', leaf: 'Leaf certificate (the server)' };
+// A function, so the titles follow the language of the page.
+const title = (level: Level) => ({ root: t('Root certificate'), intermediate: t('Intermediate certificate'), leaf: t('Leaf certificate (the server)') })[level];
 
 /** A chain of three certificates where every link can be broken to see which check fails. */
 export default function CertChain() {
@@ -15,11 +17,11 @@ export default function CertChain() {
       <p className={`cc-verdict ${trusted ? 'is-ok' : 'is-bad'}`} aria-live="polite">
         {trusted ? (
           <>
-            <strong>Trusted.</strong> The browser opens https://{address} without a warning.
+            <strong>{t('Trusted.')}</strong> {t('The browser opens https://{address} without a warning.', { address })}
           </>
         ) : (
           <>
-            <strong>Refused.</strong> The browser shows a warning for https://{address}: {failed.map((c) => `${c.level}: ${c.why}`).join('; ')}.
+            <strong>{t('Refused.')}</strong> {t('The browser shows a warning for https://{address}:', { address })} {failed.map((c) => `${c.level}: ${c.why}`).join('; ')}.
           </>
         )}
       </p>
@@ -31,14 +33,14 @@ export default function CertChain() {
           const missing = level === 'intermediate' && faults.intermediateMissing;
           return (
             <li key={level} className={`cc-cert${missing ? ' is-missing' : ''}${mine.some((c) => c.made && !c.ok) ? ' is-bad' : ''}`}>
-              {i > 0 && <span className="cc-link">signed by the certificate above</span>}
+              {i > 0 && <span className="cc-link">{t('signed by the certificate above')}</span>}
               <div className="cc-head">
-                <strong>{TITLE[level]}</strong>
+                <strong>{title(level)}</strong>
                 <span>
-                  Subject <span className="mono">{cert.subject}</span>, issuer <span className="mono">{cert.issuer}</span>
+                  {t('Subject')} <span className="mono">{cert.subject}</span>, {t('issuer')} <span className="mono">{cert.issuer}</span>
                   {cert.names && (
                     <>
-                      , names <span className="mono">{cert.names.join(', ')}</span>
+                      , {t('names')} <span className="mono">{cert.names.join(', ')}</span>
                     </>
                   )}
                 </span>
@@ -46,15 +48,15 @@ export default function CertChain() {
               <ul className="cc-checks">
                 {mine.map((c) => (
                   <li key={c.what} className={!c.made ? 'is-skip' : c.ok ? 'is-ok' : 'is-bad'}>
-                    <span className="cc-mark">{!c.made ? 'Not checked' : c.ok ? 'OK' : 'Fails'}</span> {c.what}
+                    <span className="cc-mark">{!c.made ? t('Not checked') : c.ok ? t('OK') : t('Fails')}</span> {c.what}
                   </li>
                 ))}
               </ul>
-              <div className="cc-faults" role="group" aria-label={`Break the ${level} certificate`}>
-                <span>Break it:</span>
+              <div className="cc-faults" role="group" aria-label={t('Break it: {name}', { name: title(level) })}>
+                <span>{t('Break it:')}</span>
                 {FAULT_LABELS.filter((f) => f.level === level).map((f) => (
                   <label key={f.key}>
-                    <input type="checkbox" checked={faults[f.key]} onChange={(e) => setFaults({ ...faults, [f.key]: e.target.checked })} /> {f.label}
+                    <input type="checkbox" checked={faults[f.key]} onChange={(e) => setFaults({ ...faults, [f.key]: e.target.checked })} /> {t(f.label)}
                   </label>
                 ))}
               </div>
@@ -64,11 +66,11 @@ export default function CertChain() {
       </ol>
       <div>
         <button type="button" className="link-button" onClick={() => setFaults(NO_FAULTS)} disabled={trusted}>
-          Repair everything
+          {t('Repair everything')}
         </button>
       </div>
       <p className="vm-note">
-        The names and certificates are invented. Real clients differ in details, for example in how they check revocation; the checks shown are the ones the text lists.
+        {t('The names and certificates are invented. Real clients differ in details, for example in how they check revocation; the checks shown are the ones the text lists.')}
       </p>
     </div>
   );

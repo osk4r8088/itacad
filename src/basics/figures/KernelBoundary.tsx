@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n/lang';
 
 interface Part {
   id: string;
@@ -24,7 +25,7 @@ const KERNEL: Part[] = [
 
 const HARDWARE: Part = { id: 'hw', label: 'Hardware: CPU, memory, disks, network cards', about: 'Only code in kernel mode may touch it. The processor itself enforces that: a privileged instruction in user mode is stopped and handed to the kernel.' };
 
-const ALL = [...USER, ...KERNEL, HARDWARE];
+export const ALL = [...USER, ...KERNEL, HARDWARE];
 
 /** The boundary between user space and the kernel, as a diagram with one explanation per part. */
 export default function KernelBoundary() {
@@ -33,7 +34,7 @@ export default function KernelBoundary() {
 
   const Box = ({ p, className }: { p: Part; className: string }) => (
     <button type="button" className={`${className}${selected === p.id ? ' is-selected' : ''}`} aria-pressed={selected === p.id} onClick={() => setSelected(p.id)}>
-      {p.label}
+      {t(p.label)}
     </button>
   );
 
@@ -41,7 +42,7 @@ export default function KernelBoundary() {
     <div className="kernel-figure">
       <div className="kernel-stack">
         <div className="kernel-band kind-user">
-          <span className="kernel-band-name">User space, unprivileged</span>
+          <span className="kernel-band-name">{t('User space, unprivileged')}</span>
           <div className="kernel-row">
             {USER.map((p) => (
               <Box key={p.id} p={p} className="kernel-box" />
@@ -49,7 +50,7 @@ export default function KernelBoundary() {
           </div>
         </div>
         <div className="kernel-band kind-kernel">
-          <span className="kernel-band-name">Kernel, privileged</span>
+          <span className="kernel-band-name">{t('Kernel, privileged')}</span>
           <div className="kernel-row">
             <Box p={KERNEL[0]} className="kernel-box is-wide" />
           </div>
@@ -66,7 +67,7 @@ export default function KernelBoundary() {
         </div>
       </div>
       <p className="kernel-about" aria-live="polite">
-        <strong>{part.label}:</strong> {part.about}
+        <strong>{t(part.label)}:</strong> {part.about}
       </p>
     </div>
   );

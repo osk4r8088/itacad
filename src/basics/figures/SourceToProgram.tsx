@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n/lang';
 
 interface Stage {
   id: string;
@@ -13,7 +14,7 @@ interface Stage {
  * The assembly, bytes and addresses are from one build with GCC at -O1 on x86-64 Linux;
  * another compiler, version or option gives different values.
  */
-const STAGES: Stage[] = [
+export const STAGES: Stage[] = [
   {
     id: 'source',
     title: 'Source code',
@@ -69,14 +70,14 @@ export default function SourceToProgram() {
         {STAGES.map((s, i) => (
           <li key={s.id}>
             <button type="button" className={`stp-step${i === at ? ' is-selected' : ''}`} aria-current={i === at ? 'step' : undefined} onClick={() => setAt(i)}>
-              <span className="stp-number">{i + 1}</span> {s.title}
+              <span className="stp-number">{i + 1}</span> {t(s.title)}
             </button>
           </li>
         ))}
       </ol>
       <div className="stp-stage" aria-live="polite">
         <p className="stp-tool">
-          Step {at + 1} of {STAGES.length}, produced by: {stage.tool}
+          {t('Step {n} of {count}, produced by:', { n: at + 1, count: STAGES.length })} {t(stage.tool)}
         </p>
         <pre className="stp-code">
           <code>{stage.code}</code>
@@ -85,10 +86,10 @@ export default function SourceToProgram() {
       </div>
       <div className="stp-nav">
         <button type="button" className="stp-button" disabled={at === 0} onClick={() => setAt(at - 1)}>
-          Back
+          {t('Back')}
         </button>
         <button type="button" className="stp-button" disabled={at === STAGES.length - 1} onClick={() => setAt(at + 1)}>
-          Next
+          {t('Next')}
         </button>
       </div>
     </div>

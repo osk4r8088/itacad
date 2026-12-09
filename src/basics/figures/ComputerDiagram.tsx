@@ -1,4 +1,5 @@
 import { href } from '../../app/router';
+import { t } from '../../i18n/lang';
 import { findTopic } from '../catalog';
 
 interface Part {
@@ -14,7 +15,7 @@ interface Part {
 }
 
 // Coordinates in the 640 x 320 viewBox. The bus row stands for the mainboard and its PCIe lanes.
-const PARTS: Part[] = [
+export const PARTS: Part[] = [
   { topic: 'cpu', label: 'CPU', sub: 'cores and caches', x: 20, y: 20, w: 180, h: 80 },
   { topic: 'memory', label: 'RAM', sub: 'DDR4, DDR5', x: 240, y: 20, w: 170, h: 80 },
   { topic: 'gpu', label: 'GPU', sub: 'graphics, parallel work', x: 450, y: 20, w: 170, h: 80 },
@@ -39,7 +40,7 @@ const LINES: [number, number, number, number][] = [
 /** A computer drawn as its main parts; each part links to its topic, planned topics are greyed out. */
 export default function ComputerDiagram() {
   return (
-    <svg className="computer" viewBox="0 0 640 320" role="group" aria-label="Parts of a computer and how they connect">
+    <svg className="computer" viewBox="0 0 640 320" role="group" aria-label={t('Parts of a computer and how they connect')}>
       {LINES.map(([x1, y1, x2, y2], i) => (
         <line key={i} className="computer-line" x1={x1} y1={y1} x2={x2} y2={y2} />
       ))}
@@ -50,12 +51,12 @@ export default function ComputerDiagram() {
           <>
             <rect className={`computer-part${p.external ? ' is-external' : ''}`} x={p.x} y={p.y} width={p.w} height={p.h} rx={6} />
             <text className="computer-label" x={p.x + p.w / 2} y={p.y + (p.h > 50 ? p.h / 2 - 4 : p.h / 2 + 5)} textAnchor="middle">
-              {p.label}
-              {p.h <= 50 && <tspan className="computer-sub">{`: ${p.sub}`}</tspan>}
+              {t(p.label)}
+              {p.h <= 50 && <tspan className="computer-sub">{`: ${t(p.sub)}`}</tspan>}
             </text>
             {p.h > 50 && (
               <text className="computer-sub" x={p.x + p.w / 2} y={p.y + p.h / 2 + 18} textAnchor="middle">
-                {ready ? p.sub : 'planned'}
+                {ready ? t(p.sub) : t('planned')}
               </text>
             )}
           </>
@@ -63,12 +64,12 @@ export default function ComputerDiagram() {
         const key = `${p.topic}-${p.label}`;
         return ready && entry ? (
           <a key={key} href={href.topic(entry.category, entry.id)} className="computer-link">
-            <title>{`${entry.title}: open the topic`}</title>
+            <title>{t('{name}: open the topic', { name: entry.title })}</title>
             {shape}
           </a>
         ) : (
           <g key={key} className="computer-planned">
-            <title>{`${entry?.title ?? p.label}: planned`}</title>
+            <title>{t('{name}: planned', { name: entry?.title ?? t(p.label) })}</title>
             {shape}
           </g>
         );

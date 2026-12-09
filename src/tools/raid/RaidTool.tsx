@@ -1,11 +1,13 @@
 import { useId, useState } from 'react';
+import { t } from '../../i18n/lang';
 import { SourceList } from '../../shared/components/SourceList';
 import { writePenalty, arrayState, dataDisks, gfMul, gfPow2, LEVEL_INFO, LEVELS, recover, rebuildRead, stripeValues, SOURCES, tolerance, ureProbability, validDisks, type Block, type Level } from './logic';
 
 const SIZES_TB = [1, 2, 4, 8, 12, 16, 20, 24];
-const URE_RATES = [
-  { bits: 1e14, label: '1 per 10^14 bits (typical desktop disk)' },
-  { bits: 1e15, label: '1 per 10^15 bits (typical NAS or enterprise disk)' },
+// A function, so the labels follow the language of the page.
+const ureRates = () => [
+  { bits: 1e14, label: t('1 per 10^14 bits (typical desktop disk)') },
+  { bits: 1e15, label: t('1 per 10^15 bits (typical NAS or enterprise disk)') },
 ];
 
 const bits8 = (v: number) => v.toString(2).padStart(8, '0');
@@ -35,11 +37,11 @@ function StripeMath({ level, n, s, failed }: { level: Level; n: number; s: numbe
       <table className="raid-bits">
         <thead>
           <tr>
-            <th scope="col">Block</th>
-            <th scope="col">Disk</th>
-            <th scope="col">Bits</th>
+            <th scope="col">{t('Block')}</th>
+            <th scope="col">{t('Disk')}</th>
+            <th scope="col">{t('Bits')}</th>
             <th scope="col">Hex</th>
-            <th scope="col">Status</th>
+            <th scope="col">{t('Status')}</th>
           </tr>
         </thead>
         <tbody>
@@ -52,7 +54,7 @@ function StripeMath({ level, n, s, failed }: { level: Level; n: number; s: numbe
                 <td>{d}</td>
                 <td className="mono">{r.ok ? bits8(r.value) : '????????'}</td>
                 <td className="mono">{r.ok ? hex2(r.value) : '??'}</td>
-                <td className="small">{failed.has(d) ? (r.ok ? `rebuilt: ${r.how}` : `lost: ${r.how}`) : 'read'}</td>
+                <td className="small">{failed.has(d) ? (r.ok ? t('rebuilt: {how}', { how: r.how }) : t('lost: {how}', { how: r.how })) : t('read')}</td>
               </tr>
             );
           })}
@@ -86,7 +88,7 @@ export default function RaidTool() {
   const [level, setLevel] = useState<Level>('5');
   const [n, setN] = useState(4);
   const [sizeTb, setSizeTb] = useState(8);
-  const [ure, setUre] = useState(URE_RATES[0].bits);
+  const [ure, setUre] = useState(1e14);
   const [failed, setFailed] = useState<Set<number>>(new Set());
   const [stripeSel, setStripeSel] = useState(0);
   const ids = { n: useId(), size: useId(), ure: useId() };
@@ -112,12 +114,12 @@ export default function RaidTool() {
 
   return (
     <div className="index tool raid-tool">
-      <h1>RAID</h1>
-      <p className="lead">How RAID levels spread data and parity over disks, how much capacity they cost, and what happens when disks fail. Click a disk to fail it, click a stripe to see the bits.</p>
+      <h1>{t('RAID')}</h1>
+      <p className="lead">{t('How RAID levels spread data and parity over disks, how much capacity they cost, and what happens when disks fail. Click a disk to fail it, click a stripe to see the bits.')}</p>
 
       <div className="tool-input raid-input">
         <fieldset className="field segmented wide">
-          <legend>Level</legend>
+          <legend>{t('Level')}</legend>
           {LEVELS.map((l) => (
             <label key={l}>
               <input type="radio" name="level" checked={level === l} onChange={() => choose(l)} />
@@ -127,8 +129,8 @@ export default function RaidTool() {
         </fieldset>
         <div className="field">
           <label htmlFor={ids.n}>
-            Disks: {n}
-            {info.evenOnly && <span className="muted"> (pairs)</span>}
+            {t('Disks: {n}', { n })}
+            {info.evenOnly && <span className="muted"> {t('(pairs)')}</span>}
           </label>
           <input
             id={ids.n}
@@ -148,7 +150,7 @@ export default function RaidTool() {
           />
         </div>
         <div className="field">
-          <label htmlFor={ids.size}>Disk size</label>
+          <label htmlFor={ids.size}>{t('Disk size')}</label>
           <select id={ids.size} value={sizeTb} onChange={(e) => setSizeTb(Number(e.target.value))}>
             {SIZES_TB.map((s) => (
               <option key={s} value={s}>
@@ -165,47 +167,57 @@ export default function RaidTool() {
 
       <dl className="raid-facts">
         <div>
-          <dt>Usable capacity</dt>
+          <dt>{t('Usable capacity')}</dt>
           <dd>
-            {k * sizeTb} TB <span className="muted small">of {n * sizeTb} TB</span>
+            {k * sizeTb} TB <span className="muted small">{t('of {n} TB', { n: n * sizeTb })}</span>
           </dd>
         </div>
         <div>
-          <dt>Efficiency</dt>
+          <dt>{t('Efficiency')}</dt>
           <dd>{Math.round((k / n) * 100)} %</dd>
         </div>
         <div>
-          <dt>Survives</dt>
+          <dt>{t('Survives')}</dt>
           <dd>
-            {tol.guaranteed === tol.best ? `${tol.guaranteed} failed disk${tol.guaranteed === 1 ? '' : 's'}` : `1 to ${tol.best} failed disks, one per pair`}
+            {tol.guaranteed === tol.best
+              ? tol.guaranteed === 1
+                ? t('1 failed disk')
+                : t('{n} failed disks', { n: tol.guaranteed })
+              : t('1 to {n} failed disks, one per pair', { n: tol.best })}
           </dd>
         </div>
         <div>
-          <dt>Small random write</dt>
+          <dt>{t('Small random write')}</dt>
           <dd>
-            {writePenalty(level, n)} disk I/O{writePenalty(level, n) === 1 ? '' : 's'}
+            {writePenalty(level, n) === 1 ? t('1 disk I/O') : t('{n} disk I/Os', { n: writePenalty(level, n) })}
           </dd>
         </div>
         <div>
-          <dt>Array state</dt>
-          <dd className={`state-${state}`}>{state === 'optimal' ? 'Optimal' : state === 'degraded' ? `Degraded, ${failed.size} disk${failed.size > 1 ? 's' : ''} failed` : 'Failed, data lost'}</dd>
+          <dt>{t('Array state')}</dt>
+          <dd className={`state-${state}`}>{state === 'optimal'
+            ? t('Optimal')
+            : state === 'degraded'
+              ? failed.size > 1
+                ? t('Degraded, {n} disks failed', { n: failed.size })
+                : t('Degraded, 1 disk failed')
+              : t('Failed, data lost')}</dd>
         </div>
       </dl>
 
       <section aria-labelledby="h-layout">
-        <h2 id="h-layout">Layout</h2>
+        <h2 id="h-layout">{t('Layout')}</h2>
         <div className="raid-grid-wrap">
           <table className="raid-grid">
             <thead>
               <tr>
                 <th scope="col">
-                  <span className="visually-hidden">Stripe</span>
+                  <span className="visually-hidden">{t('Stripe')}</span>
                 </th>
                 {Array.from({ length: n }, (_, d) => (
                   <th key={d} scope="col">
-                    <button type="button" className={`disk${failed.has(d) ? ' failed' : ''}`} aria-pressed={failed.has(d)} onClick={() => toggle(d)} title={failed.has(d) ? 'Replace this disk' : 'Fail this disk'}>
-                      Disk {d}
-                      <span className="small">{failed.has(d) ? 'failed' : 'ok'}</span>
+                    <button type="button" className={`disk${failed.has(d) ? ' failed' : ''}`} aria-pressed={failed.has(d)} onClick={() => toggle(d)} title={failed.has(d) ? t('Replace this disk') : t('Fail this disk')}>
+                      {t('Disk {n}', { n: d })}
+                      <span className="small">{failed.has(d) ? t('failed') : t('ok')}</span>
                     </button>
                   </th>
                 ))}
@@ -219,7 +231,7 @@ export default function RaidTool() {
                   <tr key={s} className={s === stripeSel ? 'selected' : ''}>
                     <th scope="row">
                       <button type="button" className="link-button" onClick={() => setStripeSel(s)} aria-pressed={s === stripeSel}>
-                        Stripe {s}
+                        {t('Stripe {n}', { n: s })}
                       </button>
                     </th>
                     {blocks.map((b, d) => {
@@ -239,24 +251,25 @@ export default function RaidTool() {
           </table>
         </div>
         <p className="legend small muted">
-          <span className="key-block kind-data" /> data <span className="key-block kind-p" /> parity <span className="key-block rebuilt" /> rebuilt from the other disks <span className="key-block lost" /> lost. Each block holds one byte here; real arrays use chunks of 64 to 512 KiB.
-          {(level === '5' || level === '6') && ' Parity rotates as in Linux md (left-symmetric), so no disk is a parity bottleneck.'}
+          <span className="key-block kind-data" /> {t('data')} <span className="key-block kind-p" /> {t('parity')} <span className="key-block rebuilt" /> {t('rebuilt from the other disks')} <span className="key-block lost" /> {t('lost.')}{' '}
+          {t('Each block holds one byte here; real arrays use chunks of 64 to 512 KiB.')}
+          {(level === '5' || level === '6') && ` ${t('Parity rotates as in Linux md (left-symmetric), so no disk is a parity bottleneck.')}`}
         </p>
       </section>
 
       <section aria-labelledby="h-stripe">
-        <h2 id="h-stripe">Stripe {stripeSel} in bits</h2>
+        <h2 id="h-stripe">{t('Stripe {n} in bits', { n: stripeSel })}</h2>
         <StripeMath level={level} n={n} s={stripeSel} failed={failed} />
       </section>
 
       <section aria-labelledby="h-rebuild">
-        <h2 id="h-rebuild">Rebuild risk</h2>
+        <h2 id="h-rebuild">{t('Rebuild risk')}</h2>
         {rebuild ? (
           <>
             <div className="field raid-ure">
-              <label htmlFor={ids.ure}>Unrecoverable read error rate (datasheet)</label>
+              <label htmlFor={ids.ure}>{t('Unrecoverable read error rate (datasheet)')}</label>
               <select id={ids.ure} value={ure} onChange={(e) => setUre(Number(e.target.value))}>
-                {URE_RATES.map((u) => (
+                {ureRates().map((u) => (
                   <option key={u.bits} value={u.bits}>
                     {u.label}
                   </option>
@@ -264,14 +277,14 @@ export default function RaidTool() {
               </select>
             </div>
             <p>
-              After one disk fails, rebuilding a replacement reads <strong>{(rebuild.bytes / 1e12).toLocaleString('en-US')} TB</strong>
-              {level === '5' || level === '6' ? ` (all ${n - 1} remaining disks)` : ' (the mirror copy)'}. With the datasheet rate, the chance of at least one unreadable sector on the way is about{' '}
+              {t('After one disk fails, rebuilding a replacement reads')} <strong>{(rebuild.bytes / 1e12).toLocaleString('en-US')} TB</strong>{' '}
+              {level === '5' || level === '6' ? t('(all {n} remaining disks).', { n: n - 1 }) : t('(the mirror copy).')} {t('With the datasheet rate, the chance of at least one unreadable sector on the way is about')}{' '}
               <strong>{pct(ureProbability(rebuild.bytes, ure))}</strong>.{' '}
               {rebuild.correctable
                 ? level === '6'
-                  ? 'RAID 6 still has a second parity during the rebuild, so such an error is corrected.'
-                  : 'Another copy remains, so such an error is corrected.'
-                : 'Without remaining redundancy, that sector is lost, and some controllers abort the whole rebuild.'}
+                  ? t('RAID 6 still has a second parity during the rebuild, so such an error is corrected.')
+                  : t('Another copy remains, so such an error is corrected.')
+                : t('Without remaining redundancy, that sector is lost, and some controllers abort the whole rebuild.')}
             </p>
             <p className="small muted">
               The rate is a worst-case specification; real disks usually do better. The formula is 1 - e^(-bits read / rate). Rebuilding also takes time: at 150 MB/s, one {sizeTb} TB disk takes about {Math.round((sizeTb * 1e12) / 150e6 / 3600)} hours, during which the array is
@@ -279,7 +292,7 @@ export default function RaidTool() {
             </p>
           </>
         ) : (
-          <p>RAID 0 has nothing to rebuild from: a failed disk means restoring from backup.</p>
+          <p>{t('RAID 0 has nothing to rebuild from: a failed disk means restoring from backup.')}</p>
         )}
       </section>
 
@@ -299,7 +312,7 @@ export default function RaidTool() {
       </section>
 
       <section aria-labelledby="h-sources">
-        <h2 id="h-sources">Sources</h2>
+        <h2 id="h-sources">{t('Sources')}</h2>
         <SourceList sources={SOURCES} />
       </section>
     </div>

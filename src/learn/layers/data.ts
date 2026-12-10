@@ -5,6 +5,7 @@ import { ospfHelloDef } from '../../shared/headers/ospf';
 import { longDef } from '../../shared/headers/quic';
 import { tlsRecordDef } from '../../shared/headers/tls';
 import { packetDef } from '../../shared/headers/ssh';
+import { wgTransportDef } from '../../shared/headers/wireguard';
 
 // What the overview says about each OSI layer. Names and short descriptions come from
 // src/shared/layers.ts; the notes on protocols that do not fit cleanly come from their header definitions.
@@ -125,6 +126,7 @@ export const PLACEMENTS: Record<string, Placement> = {
   vlan: { osi: [2] },
   stp: { osi: [2] },
   ospf: { osi: [3], note: ospfHelloDef.osiNote },
+  wireguard: { osi: [3], note: wgTransportDef.osiNote },
   nat: { osi: [3, 4], note: 'NAT is not a protocol with its own header. The router rewrites fields of other layers: IP addresses at layer 3 and, for PAT, TCP and UDP ports at layer 4, plus the checksums that cover them.' },
   arp: { osi: [2], note: arpDef.osiNote },
 };

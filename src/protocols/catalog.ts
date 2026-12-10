@@ -1,6 +1,7 @@
 import type { Exchange } from '../shared/schema';
 import type { Level } from '../shared/levels';
 import type { EntryRef } from '../shared/refs';
+import type { Overlay } from './overlay';
 
 /**
  * Lightweight list of all exchanges. The overview, the protocol menu and the start page
@@ -17,6 +18,8 @@ export interface CatalogEntry {
   /** Entries to read first, shown in the About panel of the exchange. */
   prereqs?: EntryRef[];
   load: () => Promise<Exchange>;
+  /** German content, see overlay.ts. Without it, German pages show the English texts with a note. */
+  de?: () => Promise<Overlay>;
 }
 
 /** Navigation groups, top to bottom in the order of the protocol stack. */
@@ -139,6 +142,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ entry: 'layers' }, { protocol: 'ipv4' }],
     load: () => import('./exchanges/tcp').then((m) => m.tcpExchange),
+    de: () => import('./exchanges/de/tcp').then((m) => m.de),
   },
   {
     id: 'udp',

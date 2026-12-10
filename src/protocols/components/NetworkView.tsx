@@ -221,14 +221,14 @@ export function NetworkView({ exchange, step }: { exchange: Exchange; step: Step
       </svg>
       <div className="network-foot">
         <span className="muted">
-          {byId.get(step.from)!.label} to {byId.get(step.to)!.label}
-          {step.path.length > 2 && <> via {step.path.slice(1, -1).map((id) => byId.get(id)!.label).join(', ')}</>}
-          {step.extraPaths && step.extraPaths.length > 0 && <> (copies also reach {step.extraPaths.map((x) => byId.get(x[x.length - 1])!.label).join(', ')})</>}
-          {step.lost && <strong> (lost on the way)</strong>}
+          {tr('{from} to {to}', { from: byId.get(step.from)!.label, to: byId.get(step.to)!.label })}
+          {step.path.length > 2 && <> {tr('via {list}', { list: step.path.slice(1, -1).map((id) => byId.get(id)!.label).join(', ') })}</>}
+          {step.extraPaths && step.extraPaths.length > 0 && <> {tr('(copies also reach {list})', { list: step.extraPaths.map((x) => byId.get(x[x.length - 1])!.label).join(', ') })}</>}
+          {step.lost && <strong> {tr('(lost on the way)')}</strong>}
         </span>
         {!reduced && (
           <button type="button" className="link-button" onClick={() => setReplay((r) => r + 1)}>
-            Replay
+            {tr('Replay')}
           </button>
         )}
       </div>

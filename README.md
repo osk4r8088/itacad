@@ -228,7 +228,8 @@ Answers follow the exchange and its RFCs; a question that needs a fact the excha
 - Where a value or statement is not verified, set `unverified` on the field. The site marks it and `pnpm test` lists it.
 - Example addresses come from documentation ranges: IPv4 RFC 5737, IPv6 RFC 3849, MAC RFC 9542, domains RFC 2606.
 - English texts, no emojis, no em dashes.
-- Interface strings go through `t()` from `src/i18n/lang.ts`, with the English text as key and the German text in `src/i18n/de.ts`. A test fails when a key has no German entry or an entry is no longer used. Explanations and other content are still English only (see issue #101).
+- Interface strings go through `t()` from `src/i18n/lang.ts`, with the English text as key and the German text in `src/i18n/de.ts`. A test fails when a key has no German entry or an entry is no longer used.
+- German content of a protocol lives in `src/protocols/exchanges/de/<id>.ts`, also keyed by the English text, and is linked from its catalog entry with `de: () => import(...)`. `overlay.test.ts` fails when a text has no German version or the English text has changed. Other content is still English only (see issue #101).
 - The repository is public: no personal data, private hostnames or infrastructure details.
 
 ## Routes

@@ -33,7 +33,7 @@ The building blocks of IT around the network, from level 1 (no prior knowledge) 
 | Group | Protocols |
 |---|---|
 | Application | DHCP, DNS, NTP, HTTP/1.1, HTTP/2, HTTP/3 and QUIC, SMTP, IMAP, FTP, WebSocket |
-| Security | TLS 1.3, SSH |
+| Security | TLS 1.3, SSH, WireGuard |
 | Transport | TCP, UDP |
 | Internet | IPv4, IPv6 with NDP and SLAAC, ICMP, NAT and PAT |
 | Link | ARP, VLAN (802.1Q), Spanning Tree |

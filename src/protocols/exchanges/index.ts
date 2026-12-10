@@ -16,6 +16,7 @@ import { ftpExchange } from './ftp';
 import { websocketExchange } from './websocket';
 import { tlsExchange } from './tls';
 import { sshExchange } from './ssh';
+import { wireguardExchange } from './wireguard';
 import { natExchange } from './nat';
 import { ipv6Exchange } from './ipv6';
 import { vlanExchange } from './vlan';
@@ -36,6 +37,7 @@ export const exchanges: Exchange[] = [
   websocketExchange,
   tlsExchange,
   sshExchange,
+  wireguardExchange,
   tcpExchange,
   udpExchange,
   ipv4Exchange,

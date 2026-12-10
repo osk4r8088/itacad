@@ -43,6 +43,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'udp' }],
     load: () => import('./exchanges/dns').then((m) => m.dnsExchange),
+    de: () => import('./exchanges/de/dns').then((m) => m.de),
   },
   {
     id: 'ntp',
@@ -61,6 +62,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'tcp' }, { protocol: 'dns' }],
     load: () => import('./exchanges/http1').then((m) => m.http1Exchange),
+    de: () => import('./exchanges/de/http1').then((m) => m.de),
   },
   {
     id: 'http2',
@@ -161,6 +163,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ entry: 'layers' }, { protocol: 'ipv4' }],
     load: () => import('./exchanges/udp').then((m) => m.udpExchange),
+    de: () => import('./exchanges/de/udp').then((m) => m.de),
   },
   {
     id: 'ipv4',

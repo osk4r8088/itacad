@@ -121,7 +121,7 @@ export const serialization: Topic = {
     { spec: 'Extensible Markup Language (XML) 1.0 (Fifth Edition), W3C Recommendation', url: 'https://www.w3.org/TR/xml/' },
     { spec: 'YAML Ain\'t Markup Language (YAML) version 1.2, revision 1.2.2', url: 'https://yaml.org/spec/1.2.2/', note: 'indentation with spaces; relation to JSON; the core schema' },
     { rfc: 4648, section: '4', note: 'Base64' },
-    { rfc: 8949, note: 'CBOR, a binary format with the JSON data model' },
+    { rfc: 8949, note: 'CBOR, a binary format whose data model extends the JSON data model' },
     { rfc: 3339, note: 'date and time format on the Internet, a profile of ISO 8601' },
   ],
   quiz: [

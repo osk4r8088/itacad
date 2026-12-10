@@ -119,7 +119,7 @@ export const numberSystems: Topic = {
   sources: [
     { spec: 'IEEE Std 754-2019: IEEE Standard for Floating-Point Arithmetic', note: 'binary64: 53 bits of precision' },
     { rfc: 791, section: 'Appendix B', note: 'data transmission order in Internet protocols: most significant octet first' },
-    { spec: 'ISO/IEC 9899 (C language): integer types and their representation', note: 'unsigned wrap-around; two\'s complement for signed integers' },
+    { spec: 'ISO/IEC 9899:2024 (C23): integer types and their representation', note: 'unsigned wrap-around; two\'s complement for signed integers, required since C23' },
     { spec: 'Patterson, Hennessy: Computer Organization and Design, chapters 2 and 3', note: 'number representation, two\'s complement, floating point' },
   ],
   quiz: [

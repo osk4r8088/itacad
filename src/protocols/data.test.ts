@@ -580,3 +580,27 @@ describe('QUIC packets', () => {
     expect(sent).toBeLessThanOrEqual(3 * received);
   });
 });
+
+describe('WireGuard messages', () => {
+  const ex = exchanges.find((e) => e.id === 'wireguard')!;
+  const msg = (stepId: string, layerId: string) => ex.steps.find((s) => s.id === stepId)!.captures[0].layers.find((l) => l.def.id === layerId)!;
+  const le32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+
+  it('have the sizes of the protocol page: 148, 92 and 32 plus the padded packet', () => {
+    expect(msg('initiation', 'wg-initiation').bytes.length).toBe(148);
+    expect(msg('response', 'wg-response').bytes.length).toBe(92);
+    for (const id of ['data-out', 'reply']) {
+      const t = msg(id, 'wg-transport');
+      expect(t.bytes.length % 16, id).toBe(0);
+      expect(t.bytes.length, id).toBeGreaterThanOrEqual(32);
+    }
+  });
+
+  it('echo the session indexes little-endian', () => {
+    const init = msg('initiation', 'wg-initiation').bytes;
+    const resp = msg('response', 'wg-response').bytes;
+    expect(le32(resp, 8), 'response receiver = initiation sender').toBe(le32(init, 4));
+    expect(le32(msg('data-out', 'wg-transport').bytes, 4), 'data to the gateway').toBe(le32(resp, 4));
+    expect(le32(msg('reply', 'wg-transport').bytes, 4), 'data to the laptop').toBe(le32(init, 4));
+  });
+});

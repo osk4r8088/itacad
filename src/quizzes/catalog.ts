@@ -19,6 +19,7 @@ export const QUIZZES: Record<string, () => Promise<Quiz>> = {
   ftp: () => import('./ftp').then((m) => m.ftpQuiz),
   websocket: () => import('./websocket').then((m) => m.websocketQuiz),
   ssh: () => import('./ssh').then((m) => m.sshQuiz),
+  wireguard: () => import('./wireguard').then((m) => m.wireguardQuiz),
   nat: () => import('./nat').then((m) => m.natQuiz),
   ipv6: () => import('./ipv6').then((m) => m.ipv6Quiz),
   vlan: () => import('./vlan').then((m) => m.vlanQuiz),

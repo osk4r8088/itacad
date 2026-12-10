@@ -135,6 +135,15 @@ export const CATALOG: CatalogEntry[] = [
     load: () => import('./exchanges/ssh').then((m) => m.sshExchange),
   },
   {
+    id: 'wireguard',
+    title: 'WireGuard',
+    summary: 'A laptop sets up a tunnel to an office gateway in one round trip and sends the first ping through it.',
+    group: 'Security',
+    level: 3,
+    prereqs: [{ protocol: 'udp' }, { protocol: 'icmp' }],
+    load: () => import('./exchanges/wireguard').then((m) => m.wireguardExchange),
+  },
+  {
     id: 'tcp',
     title: 'TCP',
     summary: 'Three-way handshake, one request and response, four-way close.',

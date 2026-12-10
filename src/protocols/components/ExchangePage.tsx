@@ -50,9 +50,11 @@ interface Props {
   entry?: EntryRef;
   /** A header or field named in the link, selected in the packet view. */
   select?: Selection;
+  /** The texts of the exchange are in the page language; header field descriptions may still be English. */
+  translated?: boolean;
 }
 
-export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, select }: Props) {
+export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, select, translated }: Props) {
   const count = exchange.steps.length;
   const index = Math.min(Math.max(stepNumber, 1), count) - 1;
   const step = exchange.steps[index];
@@ -156,7 +158,7 @@ export function ExchangePage({ exchange, stepNumber, stepHref, crumb, entry, sel
         }}
         />
       </header>
-      <UntranslatedNote />
+      {translated ? <UntranslatedNote text={t('The header field descriptions are not translated yet and appear in English.')} /> : <UntranslatedNote />}
 
       {exchange.phases && <PhaseBar exchange={exchange} index={index} onGo={(i) => (setPlaying(false), goTo(i))} />}
 

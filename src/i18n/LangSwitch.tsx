@@ -11,6 +11,6 @@ export function LangSwitch() {
 }
 
 /** Shown on German pages while their explanations exist only in English. */
-export function UntranslatedNote() {
-  return lang() === 'de' ? <p className="notice muted small">{t('The explanations on this page are not translated yet and appear in English.')}</p> : null;
+export function UntranslatedNote({ text = t('The explanations on this page are not translated yet and appear in English.') }: { text?: string }) {
+  return lang() === 'de' ? <p className="notice muted small">{text}</p> : null;
 }

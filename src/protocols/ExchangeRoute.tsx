@@ -1,48 +1,59 @@
-import { t } from '../i18n/lang';
+import { lang, t } from '../i18n/lang';
 import { useEffect, useState } from 'react';
 import type { Exchange } from '../shared/schema';
-import { findEntry } from './catalog';
+import { findEntry, type CatalogEntry } from './catalog';
+import { applyOverlay } from './overlay';
 import { ExchangePage } from './components/ExchangePage';
 import { href, type Select } from '../app/router';
 import { SiteHeader } from '../app/SiteHeader';
 import { pageTitle } from '../shared/hub';
 
-const cache = new Map<string, Exchange>();
+/** An exchange in the page language. translated is false while a German page shows English texts. */
+type Loaded = { exchange: Exchange; translated: boolean };
 
-type State = { status: 'loading' } | { status: 'ready'; exchange: Exchange } | { status: 'missing' } | { status: 'failed' };
+const cache = new Map<string, Loaded>();
 
-/** Loads one exchange on demand and shows its page. Loaded exchanges stay cached. */
+async function load(entry: CatalogEntry): Promise<Loaded> {
+  const exchange = await entry.load();
+  if (lang() === 'en') return { exchange, translated: true };
+  if (!entry.de) return { exchange, translated: false };
+  return { exchange: applyOverlay(exchange, await entry.de()), translated: true };
+}
+
+type State = { status: 'loading' } | ({ status: 'ready' } & Loaded) | { status: 'missing' } | { status: 'failed' };
+
+/** Loads one exchange on demand, in the page language, and shows its page. Loaded exchanges stay cached. */
 export default function ExchangeRoute({ id, step, select }: { id: string; step: number; select?: Select }) {
+  const key = `${lang()}:${id}`;
   const [state, setState] = useState<State>(() => {
-    const cached = cache.get(id);
-    if (cached) return { status: 'ready', exchange: cached };
+    const cached = cache.get(key);
+    if (cached) return { status: 'ready', ...cached };
     return findEntry(id) ? { status: 'loading' } : { status: 'missing' };
   });
 
   useEffect(() => {
     const entry = findEntry(id);
     if (!entry) return setState({ status: 'missing' });
-    const cached = cache.get(id);
-    if (cached) return setState({ status: 'ready', exchange: cached });
+    const cached = cache.get(key);
+    if (cached) return setState({ status: 'ready', ...cached });
     let active = true;
     setState({ status: 'loading' });
-    entry
-      .load()
-      .then((exchange) => {
-        cache.set(id, exchange);
-        if (active) setState({ status: 'ready', exchange });
+    load(entry)
+      .then((loaded) => {
+        cache.set(key, loaded);
+        if (active) setState({ status: 'ready', ...loaded });
       })
       .catch(() => active && setState({ status: 'failed' }));
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, key]);
 
   useEffect(() => {
     if (state.status === 'ready') document.title = pageTitle(state.exchange.title);
   }, [state]);
 
-  if (state.status === 'ready') return <ExchangePage key={id} exchange={state.exchange} stepNumber={step} select={select} />;
+  if (state.status === 'ready') return <ExchangePage key={key} exchange={state.exchange} translated={state.translated} stepNumber={step} select={select} />;
 
   return (
     <>

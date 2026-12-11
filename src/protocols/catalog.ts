@@ -173,6 +173,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ entry: 'layers' }],
     load: () => import('./exchanges/ipv4').then((m) => m.ipv4Exchange),
+    de: () => import('./exchanges/de/ipv4').then((m) => m.de),
   },
   {
     id: 'ipv6',
@@ -209,6 +210,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'ipv4' }],
     load: () => import('./exchanges/icmp').then((m) => m.icmpExchange),
+    de: () => import('./exchanges/de/icmp').then((m) => m.de),
   },
   {
     id: 'vlan',
@@ -236,6 +238,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ topic: 'nic' }, { entry: 'layers' }],
     load: () => import('./exchanges/arp').then((m) => m.arpExchange),
+    de: () => import('./exchanges/de/arp').then((m) => m.de),
   },
 ];
 

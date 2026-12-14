@@ -4409,8 +4409,9 @@ table.compare tbody th {
   overflow-wrap: break-word;
 }
 
-/* On very narrow screens the step label gets a line of its own above the buttons. */
-@media (max-width: 380px) {
+/* On phones the step label gets a line of its own above the buttons. Squeezed between them, a label
+   like "EncryptedExtensions" or a German one next to the longer German buttons broke mid-word. */
+@media (max-width: 540px) {
   .controls {
     flex-wrap: wrap;
     justify-content: center;

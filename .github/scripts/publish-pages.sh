@@ -26,8 +26,8 @@ for attempt in 1 2 3 4 5; do
     git checkout --quiet --orphan gh-pages
     git remote add origin "$remote"
   fi
-  git config user.name 'github-actions[bot]'
-  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+  git config user.name 'osk4r8088'
+  git config user.email '86167492+osk4r8088@users.noreply.github.com'
 
   # Serve the files as they are, without Jekyll.
   touch .nojekyll

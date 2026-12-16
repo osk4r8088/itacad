@@ -615,6 +615,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/security/least-privilege').then((m) => m.leastPrivilege),
   },
   {
+    id: 'firewalls',
+    category: 'security',
+    title: 'Firewalls and network segmentation',
+    summary: 'Rules and their order, stateless and stateful filtering, drop or reject, and zones like the DMZ that limit what one break-in reaches.',
+    level: 2,
+    prereqs: [{ topic: 'network-devices' }, { topic: 'least-privilege' }],
+    status: 'ready',
+    load: () => import('./topics/security/firewalls').then((m) => m.firewalls),
+  },
+  {
     id: 'relational-nosql',
     category: 'databases',
     title: 'Relational and NoSQL databases',

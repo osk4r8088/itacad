@@ -61,6 +61,10 @@ export const bandwidthLatency: Topic = {
           kind: 'text',
           text: 'Latency limits throughput too. TCP may only have a certain amount of unacknowledged data in flight, its window. To fill a link, the window must hold the bandwidth-delay product: bandwidth times round-trip time. At 100 Mbit/s and 50 ms RTT that is 5 Mbit, about 625 KB in flight. A window of only 64 KiB would cap the same connection at about 10 Mbit/s, however wide the link. Modern systems scale the window automatically, but loss makes TCP shrink it again.',
         },
+        {
+          kind: 'note',
+          text: 'The TCP congestion control model in Explore and understand shows how the window grows, meets the limit of the path and shrinks again, round trip by round trip.',
+        },
       ],
     },
     {
@@ -116,7 +120,7 @@ export const bandwidthLatency: Topic = {
     { term: 'Packet loss', definition: 'The share of packets that are sent but never arrive, for example because a full queue drops them.' },
     { term: 'Bandwidth-delay product', definition: 'Bandwidth times round-trip time: the amount of data that must be in flight to keep a link full.' },
   ],
-  related: [{ entry: 'bandwidth' }, { entry: 'mtu' }, { topic: 'data-units' }, { topic: 'network-types' }, { protocol: 'tcp' }, { protocol: 'icmp' }, { protocol: 'http3' }],
+  related: [{ entry: 'bandwidth' }, { entry: 'congestion' }, { entry: 'mtu' }, { topic: 'data-units' }, { topic: 'network-types' }, { protocol: 'tcp' }, { protocol: 'icmp' }, { protocol: 'http3' }],
   sources: [
     { rfc: 2681, note: 'round-trip delay metric' },
     { rfc: 7679, note: 'one-way delay metric' },

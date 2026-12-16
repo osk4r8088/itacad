@@ -130,7 +130,7 @@ export const authnAuthz: Topic = {
     { term: 'Access token', definition: 'A temporary credential issued after authentication and presented with each request.' },
     { term: 'Single sign-on (SSO)', definition: 'Logging in once at an identity provider and gaining access to many applications.' },
   ],
-  related: [{ entry: 'passwords' }, { topic: 'least-privilege' }, { topic: 'hashing-encryption' }, { topic: 'permissions' }, { topic: 'certificates-pki' }, { protocol: 'ssh' }, { protocol: 'http1' }],
+  related: [{ topic: 'mfa-passkeys' }, { entry: 'passwords' }, { topic: 'least-privilege' }, { topic: 'hashing-encryption' }, { topic: 'permissions' }, { topic: 'certificates-pki' }, { protocol: 'ssh' }, { protocol: 'http1' }],
   sources: [
     { spec: 'NIST Special Publication 800-63B, revision 4: Digital Identity Guidelines, Authentication and Authenticator Management', url: 'https://pages.nist.gov/800-63-4/sp800-63b/authenticators', note: 'factors, password length, no composition rules, no periodic change' },
     { rfc: 9110, section: '15.5', note: 'HTTP status codes 401 Unauthorized and 403 Forbidden' },

@@ -130,7 +130,7 @@ export const processes: Topic = {
     { term: 'Zombie process', definition: 'A process that has ended but whose exit status the parent has not collected yet.' },
     { term: 'Race condition', definition: 'A fault where the result depends on the timing of threads or processes that use the same data.' },
   ],
-  related: [{ topic: 'kernel' }, { topic: 'cpu' }, { topic: 'virtual-memory' }],
+  related: [{ topic: 'concurrency' }, { topic: 'kernel' }, { topic: 'cpu' }, { topic: 'virtual-memory' }],
   sources: [
     OSTEP('4 (the process)', 'cpu-intro.pdf'),
     OSTEP('5 (process API: fork, exec, wait)', 'cpu-api.pdf'),

@@ -27,4 +27,5 @@ export const FIGURES: Record<string, LazyExoticComponent<ComponentType>> = {
   'backup-week': lazy(() => import('./BackupWeek')),
   'bit-toggler': lazy(() => import('./BitToggler')),
   'scheduler-timeline': lazy(() => import('./SchedulerTimeline')),
+  'error-detection': lazy(() => import('./ErrorDetection')),
 };

@@ -23,6 +23,7 @@ import { PARTS as COMPUTER_PARTS } from '../basics/figures/ComputerDiagram';
 import { EXAMPLES as LZ77_EXAMPLES } from '../basics/figures/lz77';
 import { PRESETS as BYTE_PRESETS } from '../basics/figures/bits';
 import { PAGE_TABLES, presets as pagingPresets } from '../basics/figures/paging';
+import { METHODS as CHECK_METHODS, PRESETS as CHECK_PRESETS } from '../basics/figures/error-detection';
 
 const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../**/*.test.ts', '!./de.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -53,6 +54,8 @@ const dataKeys = [
   ...COMPUTER_PARTS.flatMap((p) => [p.label, p.sub]),
   ...LZ77_EXAMPLES.map((e) => e.label),
   ...BYTE_PRESETS.map((p) => p.label).filter((l) => /[a-z]/i.test(l)),
+  ...CHECK_METHODS.map((m) => m.label),
+  ...CHECK_PRESETS.flatMap((p) => [p.label, p.about]),
   ...(['A', 'B'] as const).flatMap((p) => [...PAGE_TABLES[p].map((e) => e.what), ...pagingPresets(p).map((x) => x.label)]),
   'Kernel',
   // Tool cards and the labels tool pages take from their data files.

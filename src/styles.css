@@ -4902,6 +4902,34 @@ table.compare tbody th {
   color: var(--muted);
 }
 
+/* Error detection figure (reuses the bit toggler styles) */
+.ed-byte {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ed-char {
+  width: 1.2rem;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+.bits-bit.is-flipped {
+  outline: 2px solid var(--bad);
+  outline-offset: -2px;
+}
+.ed-verdict {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ed-verdict.is-good {
+  color: var(--ok);
+  font-weight: 600;
+}
+.ed-verdict.is-bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
 /* Backup week figure */
 .bw-figure {
   display: grid;

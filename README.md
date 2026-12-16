@@ -23,7 +23,7 @@ The building blocks of IT around the network, from level 1 (no prior knowledge) 
 
 ### Protocols
 
-21 protocol exchanges, from ARP to HTTP/3, each stepped through message by message:
+24 protocol exchanges, from ARP to BGP, each stepped through message by message:
 
 - **Network view:** the participants and an animated packet for every message.
 - **Packet flow and sequence diagram:** the whole exchange at a glance, in the style of a packet analyzer.
@@ -35,7 +35,7 @@ The building blocks of IT around the network, from level 1 (no prior knowledge) 
 | Application | DHCP, DNS, NTP, HTTP/1.1, HTTP/2, HTTP/3 and QUIC, SMTP, IMAP, FTP, WebSocket |
 | Security | TLS 1.3, SSH, WireGuard |
 | Transport | TCP, UDP |
-| Internet | IPv4, IPv6 with NDP and SLAAC, ICMP, NAT and PAT |
+| Internet | IPv4, IPv6 with NDP and SLAAC, ICMP, NAT and PAT, OSPF, BGP |
 | Link | ARP, VLAN (802.1Q), Spanning Tree |
 
 

@@ -231,7 +231,7 @@ const ICMP_UNREACH_CODES: Record<number, string> = {
   13: 'Communication administratively prohibited',
 };
 const ICMP_TIME_CODES: Record<number, string> = { 0: 'TTL exceeded in transit', 1: 'Fragment reassembly time exceeded' };
-const PORTS: Record<number, string> = { 20: 'FTP data', 21: 'FTP', 22: 'SSH', 25: 'SMTP', 53: 'DNS', 67: 'DHCP server', 68: 'DHCP client', 80: 'HTTP', 123: 'NTP', 143: 'IMAP', 443: 'HTTPS', 587: 'SMTP submission', 993: 'IMAPS' };
+const PORTS: Record<number, string> = { 20: 'FTP data', 21: 'FTP', 22: 'SSH', 25: 'SMTP', 53: 'DNS', 67: 'DHCP server', 68: 'DHCP client', 80: 'HTTP', 123: 'NTP', 143: 'IMAP', 179: 'BGP', 443: 'HTTPS', 587: 'SMTP submission', 993: 'IMAPS' };
 const TCP_FLAGS = ['CWR', 'ECE', 'URG', 'ACK', 'PSH', 'RST', 'SYN', 'FIN'] as const;
 
 

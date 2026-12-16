@@ -203,6 +203,16 @@ export const CATALOG: CatalogEntry[] = [
     load: () => import('./exchanges/ospf').then((m) => m.ospfExchange),
   },
   {
+    id: 'bgp',
+    title: 'BGP',
+    summary: 'Two routers in different autonomous systems set up a BGP session, announce a route, withdraw it, and see the hold timer expire.',
+    group: 'Internet',
+    level: 3,
+    prereqs: [{ protocol: 'tcp' }, { protocol: 'ospf' }],
+    load: () => import('./exchanges/bgp').then((m) => m.bgpExchange),
+    de: () => import('./exchanges/de/bgp').then((m) => m.de),
+  },
+  {
     id: 'icmp',
     title: 'ICMP',
     summary: 'Ping and traceroute: Echo Request and Reply, and Time Exceeded from the routers on the way.',

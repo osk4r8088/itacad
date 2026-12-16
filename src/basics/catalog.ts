@@ -605,6 +605,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/security/symmetric-asymmetric').then((m) => m.symmetricAsymmetric),
   },
   {
+    id: 'mfa-passkeys',
+    category: 'security',
+    title: 'Multi-factor authentication and passkeys',
+    summary: 'One-time codes, push approvals and passkeys: how each works, which attacks it stops, and why recovery is the weak spot.',
+    level: 2,
+    prereqs: [{ topic: 'authn-authz' }, { topic: 'symmetric-asymmetric' }],
+    status: 'ready',
+    load: () => import('./topics/security/mfa-passkeys').then((m) => m.mfaPasskeys),
+  },
+  {
     id: 'certificates-pki',
     category: 'security',
     title: 'Certificates and PKI',

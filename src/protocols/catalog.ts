@@ -74,6 +74,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'http1' }, { protocol: 'tls' }],
     load: () => import('./exchanges/http2').then((m) => m.http2Exchange),
+    de: () => import('./exchanges/de/http2').then((m) => m.de),
   },
   {
     id: 'http3',
@@ -83,6 +84,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'http2' }, { protocol: 'udp' }],
     load: () => import('./exchanges/http3').then((m) => m.http3Exchange),
+    de: () => import('./exchanges/de/http3').then((m) => m.de),
   },
   {
     id: 'smtp',
@@ -129,6 +131,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'tcp' }],
     load: () => import('./exchanges/tls').then((m) => m.tlsExchange),
+    de: () => import('./exchanges/de/tls').then((m) => m.de),
   },
   {
     id: 'ssh',

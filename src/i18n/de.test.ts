@@ -74,6 +74,10 @@ const dataKeys = [
   ...Object.values(PHASE_LABEL),
   ...ROUTING_EXAMPLES.map((e) => e.label),
   ...ROUTES.map((r) => r.about),
+  ...Object.values(ACTION_LABEL),
+  ...Object.values(CHECK_LABEL),
+  ...FIREWALL_EXAMPLES.map((e) => e.label),
+  ...FIREWALL_RULES.map((r) => r.about),
 ];
 
 describe('German UI strings', () => {

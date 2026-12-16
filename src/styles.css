@@ -1715,6 +1715,32 @@ table.kv th {
     font-size: 0.85rem;
   }
 }
+@media (max-width: 640px) {
+  .firewall-rules thead {
+    display: none;
+  }
+  .firewall-rules tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .firewall-rules td {
+    padding: 0;
+    border: 0;
+  }
+  .firewall-rules td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-family: var(--font);
+    color: var(--muted);
+  }
+  .firewall-rules td[data-label],
+  .firewall-rules td.firewall-check,
+  .firewall-rules td[colspan] {
+    grid-column: 1 / -1;
+  }
+}
 
 /* ---- Header decoder ---- */
 .visually-hidden {

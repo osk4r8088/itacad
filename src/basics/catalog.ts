@@ -497,6 +497,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/software/testing').then((m) => m.testing),
   },
   {
+    id: 'concurrency',
+    category: 'software',
+    title: 'Concurrency and race conditions',
+    summary: 'Concurrent and parallel, lost updates and check-then-act, locks and atomic operations, and how deadlocks form and are prevented.',
+    level: 2,
+    prereqs: [{ topic: 'processes' }],
+    status: 'ready',
+    load: () => import('./topics/software/concurrency').then((m) => m.concurrency),
+  },
+  {
     id: 'ci-cd',
     category: 'software',
     title: 'CI/CD',

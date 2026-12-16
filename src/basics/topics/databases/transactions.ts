@@ -143,7 +143,7 @@ export const transactions: Topic = {
     { term: 'Deadlock', definition: 'A state in which transactions wait for each other\'s locks in a circle, so that none can continue.' },
     { term: 'Two-phase commit', definition: 'A protocol that commits a transaction across several systems by first asking all to prepare and then telling all to commit.' },
   ],
-  related: [{ topic: 'sql-basics' }, { topic: 'relational-nosql' }, { topic: 'indexes' }, { topic: 'file-systems' }, { topic: 'high-availability' }, { topic: 'processes' }],
+  related: [{ topic: 'concurrency' }, { topic: 'sql-basics' }, { topic: 'relational-nosql' }, { topic: 'indexes' }, { topic: 'file-systems' }, { topic: 'high-availability' }, { topic: 'processes' }],
   sources: [
     { spec: 'Haerder, Reuter: Principles of Transaction-Oriented Database Recovery. ACM Computing Surveys 15(4), 287 to 317, 1983', url: 'https://doi.org/10.1145/289.291', note: 'atomicity, consistency, isolation, durability; origin of the acronym ACID' },
     { spec: 'PostgreSQL documentation: 13.2 Transaction Isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html', note: 'the four standard levels and the phenomena; read committed as default; repeatable read without phantoms' },

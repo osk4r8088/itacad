@@ -1573,6 +1573,78 @@ a.card.planned:hover {
 .routing-list th {
   width: auto;
 }
+.cc-chart {
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+  display: block;
+}
+.cc-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.cc-axis,
+.cc-label {
+  font-size: 12px;
+  fill: var(--muted);
+}
+.cc-label-cwnd {
+  fill: var(--text);
+  font-weight: 600;
+}
+.cc-capacity {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.cc-ssthresh {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.cc-cwnd {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.cc-loss {
+  fill: var(--focus);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.cc-timeout {
+  fill: var(--bad);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.cc-cursor {
+  stroke: var(--text);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.cc-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.cc-hit:hover {
+  fill: var(--accent-soft);
+  opacity: 0.5;
+}
+@media (max-width: 640px) {
+  .cc-axis,
+  .cc-label {
+    font-size: 20px;
+  }
+}
+.congestion-tool select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
 .legend .bit {
   margin: 0 0.3rem 0 0.75rem;
   border: 1px solid var(--border);

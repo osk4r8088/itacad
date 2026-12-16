@@ -90,6 +90,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'tcp' }, { protocol: 'dns' }],
     load: () => import('./exchanges/smtp').then((m) => m.smtpExchange),
+    de: () => import('./exchanges/de/smtp').then((m) => m.de),
   },
   {
     id: 'imap',
@@ -99,6 +100,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'tcp' }],
     load: () => import('./exchanges/imap').then((m) => m.imapExchange),
+    de: () => import('./exchanges/de/imap').then((m) => m.de),
   },
   {
     id: 'ftp',
@@ -117,6 +119,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'http1' }],
     load: () => import('./exchanges/websocket').then((m) => m.websocketExchange),
+    de: () => import('./exchanges/de/websocket').then((m) => m.de),
   },
   {
     id: 'tls',

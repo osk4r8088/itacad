@@ -665,6 +665,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/security/firewalls').then((m) => m.firewalls),
   },
   {
+    id: 'vulnerabilities',
+    category: 'security',
+    title: 'Vulnerabilities and patching',
+    summary: 'From flaw to fix: disclosure, CVE IDs and CVSS scores, what to patch first, and why an installed update is not yet a fixed system.',
+    level: 2,
+    prereqs: [{ topic: 'cia-triad' }],
+    status: 'ready',
+    load: () => import('./topics/security/vulnerabilities').then((m) => m.vulnerabilities),
+  },
+  {
     id: 'relational-nosql',
     category: 'databases',
     title: 'Relational and NoSQL databases',

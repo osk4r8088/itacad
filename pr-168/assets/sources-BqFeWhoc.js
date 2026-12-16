@@ -1,0 +1,1 @@
+var e=(e,t)=>({spec:`IEEE 802-2014, Overview and Architecture`,...e?{section:e}:{},...t?{note:t}:{}});export{e as t};

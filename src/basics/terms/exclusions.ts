@@ -101,4 +101,6 @@ export const EXCLUDED_IN: Record<string, string[]> = {
   Scheduler: ['orchestration'],
   // COMMIT of a database transaction, and to commit to an address in DHCP; not a version control commit.
   Commit: ['transactions', 'sql-basics', 'protocols/*', 'learn/*'],
+  // The CPU socket on a mainboard and the wall socket, not a network socket.
+  Socket: ['cpu', 'mainboard', 'server', 'power'],
 };

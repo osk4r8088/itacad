@@ -71,6 +71,7 @@ export const PATHS: Record<Level, { about: string; steps: PathStep[] }> = {
       { ref: { topic: 'storage' }, why: 'Hard disks and SSDs, SATA and NVMe.' },
       { ref: { topic: 'kernel' }, why: 'What an operating system does, and where programs end and the kernel begins.' },
       { ref: { topic: 'network-devices' }, why: 'Switch, router, firewall, access point: who decides what.' },
+      { ref: { topic: 'addresses' }, why: 'MAC, IP and port: which address names the interface, the host and the program.' },
       { ref: { entry: 'layers' }, why: 'The map of networking: seven layers, and what belongs to each.' },
       { ref: { topic: 'number-systems' }, why: 'Why computers count in twos, and how binary and hexadecimal are read.' },
       { ref: { entry: 'numbers' }, why: 'Binary and hexadecimal, the way addresses and headers are written.' },

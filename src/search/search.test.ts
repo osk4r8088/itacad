@@ -86,9 +86,11 @@ describe('the index', () => {
     }
   });
 
-  it('has no empty titles and stays small enough to load on demand', () => {
+  it('has no empty titles and stays small enough to load on demand', async () => {
     for (const d of docs) expect(d.title.trim().length, d.href).toBeGreaterThan(0);
-    expect(JSON.stringify(docs).length).toBeLessThan(900_000);
+    // Measured as the browser downloads it: GitHub Pages serves the index gzip-compressed.
+    const gzipped = await new Response(new Blob([JSON.stringify(docs)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    expect(gzipped.byteLength).toBeLessThan(300_000);
   });
 });
 

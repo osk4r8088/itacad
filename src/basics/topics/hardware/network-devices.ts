@@ -114,7 +114,7 @@ export const networkDevices: Topic = {
     { term: 'Stateful firewall', definition: 'A firewall that tracks open connections and decides on packets in the context of their connection.' },
     { term: 'Access point', definition: 'A device that connects Wi-Fi clients to a wired network at layer 2.' },
   ],
-  related: [{ entry: 'routing' }, { protocol: 'vlan' }, { protocol: 'stp' }, { protocol: 'ipv4' }, { protocol: 'nat' }, { protocol: 'icmp' }, { topic: 'nic' }, { entry: 'layers' }],
+  related: [{ entry: 'routing' }, { topic: 'firewalls' }, { protocol: 'vlan' }, { protocol: 'stp' }, { protocol: 'ipv4' }, { protocol: 'nat' }, { protocol: 'icmp' }, { topic: 'nic' }, { entry: 'layers' }],
   sources: [
     { spec: 'IEEE 802.1Q-2022, Bridges and Bridged Networks', section: 'Clause 8 (bridge operation: forwarding, learning, filtering database ageing)' },
     { rfc: 1812, section: '5.2.4.3', note: 'longest match in the routing table' },

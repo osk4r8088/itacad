@@ -1573,6 +1573,21 @@ a.card.planned:hover {
 .routing-list th {
   width: auto;
 }
+.firewall-input {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+.firewall-input .examples,
+.firewall-stateful {
+  grid-column: 1 / -1;
+}
+.firewall-input select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
 .cc-chart {
   width: 100%;
   max-width: 46rem;
@@ -1644,6 +1659,35 @@ a.card.planned:hover {
   border-radius: 6px;
   background: var(--bg);
   color: var(--text);
+}
+.firewall-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+.firewall-controls .chip {
+  padding: 0 0.4rem;
+}
+.firewall-rules th {
+  width: auto;
+}
+.firewall-rules tr.is-decider td {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.firewall-rules tr.is-off td {
+  opacity: 0.55;
+}
+.firewall-action.is-accept,
+.firewall-verdict.is-accept strong {
+  color: var(--ok);
+}
+.firewall-action.is-drop,
+.firewall-action.is-reject,
+.firewall-verdict.is-drop strong,
+.firewall-verdict.is-reject strong {
+  color: var(--bad);
 }
 .legend .bit {
   margin: 0 0.3rem 0 0.75rem;

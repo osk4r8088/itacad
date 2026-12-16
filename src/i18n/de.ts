@@ -976,6 +976,7 @@ export const de: Record<string, string> = {
   "This browser does not allow the site to store data, so visited pages and quiz results are kept only until the page is closed.": "Dieser Browser erlaubt der Seite nicht, Daten zu speichern. Besuchte Seiten und Quiz-Ergebnisse bleiben deshalb nur erhalten, bis die Seite geschlossen wird.",
   "This browser does not offer SHA-256 on this page.": "Dieser Browser bietet auf dieser Seite kein SHA-256 an.",
   "This needs {n} bits, more than {w}. Choose a larger width.": "Das braucht {n} Bit, mehr als {w}. Wähle eine größere Breite.",
+  "This packet": "Dieses Paket",
   "Three duplicate ACKs": "Drei doppelte ACKs",
   "Three zones": "Drei Zonen",
   "Throughput with this window": "Durchsatz mit diesem Fenster",

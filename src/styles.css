@@ -1549,6 +1549,30 @@ a.card.planned:hover {
 .bit.edge {
   box-shadow: inset 2px 0 0 var(--focus);
 }
+.bit.miss {
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-weight: 600;
+}
+.routing-table tr.is-winner th,
+.routing-table tr.is-winner td {
+  font-weight: 600;
+}
+.routing-table tr.is-winner {
+  background: var(--ok-bg);
+}
+.routing-table tr.is-off {
+  opacity: 0.55;
+}
+.routing-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text);
+}
+.routing-list th {
+  width: auto;
+}
 .legend .bit {
   margin: 0 0.3rem 0 0.75rem;
   border: 1px solid var(--border);
@@ -1609,6 +1633,14 @@ table.kv th {
   .bits .bit {
     width: 0.66rem;
     font-size: 0.8rem;
+  }
+}
+@media (max-width: 640px) {
+  .routing-table td:last-child {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    white-space: normal;
+    font-size: 0.85rem;
   }
 }
 

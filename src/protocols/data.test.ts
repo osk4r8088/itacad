@@ -604,3 +604,39 @@ describe('WireGuard messages', () => {
     expect(le32(msg('reply', 'wg-transport').bytes, 4), 'data to the laptop').toBe(le32(init, 4));
   });
 });
+
+describe('BGP messages', () => {
+  const ex = exchanges.find((e) => e.id === 'bgp')!;
+  const msg = (stepId: string) => ex.steps.find((s) => s.id === stepId)!.captures[0].layers.at(-1)!;
+  const u16 = (b: Uint8Array, o: number) => (b[o] << 8) | b[o + 1];
+
+  it('start with 16 octets of ones and carry their own length', () => {
+    for (const s of ex.steps.filter((s) => s.protocol === 'BGP')) {
+      const b = msg(s.id).bytes;
+      expect([...b.subarray(0, 16)].every((x) => x === 0xff), s.id).toBe(true);
+      expect(u16(b, 16), s.id).toBe(b.length);
+    }
+  });
+
+  it('have the sizes RFC 4271 gives: KEEPALIVE 19, withdrawal of one /24 27, NOTIFICATION without data 21', () => {
+    expect(msg('keepalive').bytes.length).toBe(19);
+    expect(msg('withdraw').bytes.length).toBe(27);
+    expect(msg('notification').bytes.length).toBe(21);
+  });
+
+  it('send AS_TRANS for a four-octet AS and the real number in capability 65', () => {
+    const b = msg('open-r1').bytes;
+    expect(u16(b, 20)).toBe(23456);
+    const caps = b.subarray(29);
+    const i = caps.findIndex((x, k) => x === 65 && caps[k + 1] === 4 && caps[k - 2] === 2);
+    expect(i).toBeGreaterThan(0);
+    expect(new DataView(caps.buffer, caps.byteOffset + i + 2, 4).getUint32(0)).toBe(65536);
+  });
+
+  it('encode the AS_PATH with four-octet AS numbers and the NLRI as /24 plus three octets', () => {
+    const b = msg('update').bytes;
+    expect([...b.subarray(-4)]).toEqual([24, 203, 0, 113]);
+    const asPath = [...b].findIndex((x, k) => x === 0x40 && b[k + 1] === 2);
+    expect([...b.subarray(asPath + 2, asPath + 9)]).toEqual([6, 2, 1, 0, 1, 0, 0]);
+  });
+});

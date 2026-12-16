@@ -25,6 +25,7 @@ export const QUIZZES: Record<string, () => Promise<Quiz>> = {
   vlan: () => import('./vlan').then((m) => m.vlanQuiz),
   stp: () => import('./stp').then((m) => m.stpQuiz),
   ospf: () => import('./ospf').then((m) => m.ospfQuiz),
+  bgp: () => import('./bgp').then((m) => m.bgpQuiz),
   // ---- lessons
   layers: () => import('./layers').then((m) => m.layersQuiz),
   'url-to-page': () => import('./url-to-page').then((m) => m.urlToPageQuiz),

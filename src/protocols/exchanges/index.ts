@@ -22,6 +22,7 @@ import { ipv6Exchange } from './ipv6';
 import { vlanExchange } from './vlan';
 import { stpExchange } from './stp';
 import { ospfExchange } from './ospf';
+import { bgpExchange } from './bgp';
 
 /** All exchanges, loaded eagerly. Used by the tests; the site loads exchanges through catalog.ts. */
 export const exchanges: Exchange[] = [
@@ -48,4 +49,5 @@ export const exchanges: Exchange[] = [
   vlanExchange,
   stpExchange,
   ospfExchange,
+  bgpExchange,
 ];

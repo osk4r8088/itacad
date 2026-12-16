@@ -1,6 +1,7 @@
 import type { Capture, LayerInstance } from '../../shared/schema';
 import { ethIpv4Tcp, nestedBytes } from '../../shared/headers/stacks';
 import type { TcpFlag } from '../../shared/headers/tcp';
+import type { Annotations } from '../../shared/lib/build';
 
 export interface Host {
   mac: string;
@@ -22,6 +23,10 @@ export interface ConversationParams {
   /** First IP identification value of each side; it increases by one per datagram. */
   ipId: { client: number; server: number };
   window: { client: number; server: number };
+  /** IP TTL of both sides, for peers on one link. Without it the client sends 64 and the server 64 minus hops. */
+  ttl?: number;
+  /** DSCP, notes and unverified markers for the IPv4 header of every segment. */
+  ip?: Annotations & { dscp?: number };
 }
 
 export type Side = 'client' | 'server';
@@ -55,13 +60,13 @@ export class TcpConversation {
     const len = payload ? nestedBytes(Array.isArray(payload) ? payload : [payload]).length : 0;
     if (!syn) this.next[from] = (seq + len + (flags.includes('FIN') ? 1 : 0)) >>> 0;
     const c = from === 'client';
-    const ttl = c ? 64 : 64 - this.p.hops;
+    const ttl = this.p.ttl ?? (c ? 64 : 64 - this.p.hops);
     const relSeq = (seq - me.isn) >>> 0;
     return ethIpv4Tcp({
       link: this.p.link,
       note: note ?? (c ? 'As sent by the client.' : `As delivered to the client, after ${this.p.hops} routers.`),
       eth: c ? { src: me.mac, dst: this.p.gatewayMac } : { src: this.p.gatewayMac, dst: peer.mac },
-      ip: { src: me.ip, dst: peer.ip, ttl, id: this.ipId[from]++, df: true },
+      ip: { src: me.ip, dst: peer.ip, ttl, id: this.ipId[from]++, df: true, ...this.p.ip },
       tcp: {
         srcPort: me.port,
         dstPort: peer.port,

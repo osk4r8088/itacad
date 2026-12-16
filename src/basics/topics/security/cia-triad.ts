@@ -112,7 +112,7 @@ export const ciaTriad: Topic = {
     { term: 'Risk', definition: 'The combination of how likely a harmful event is and how severe its consequences would be.' },
     { term: 'Defense in depth', definition: 'Stacking several independent protections so that the failure of one does not expose the system.' },
   ],
-  related: [{ topic: 'authn-authz' }, { topic: 'hashing-encryption' }, { topic: 'least-privilege' }, { topic: 'high-availability' }, { topic: 'backup' }, { entry: 'arp-spoofing' }, { entry: 'syn-flood' }, { entry: 'dns-poisoning' }, { entry: 'rogue-dhcp' }],
+  related: [{ topic: 'vulnerabilities' }, { topic: 'authn-authz' }, { topic: 'hashing-encryption' }, { topic: 'least-privilege' }, { topic: 'high-availability' }, { topic: 'backup' }, { entry: 'arp-spoofing' }, { entry: 'syn-flood' }, { entry: 'dns-poisoning' }, { entry: 'rogue-dhcp' }],
   sources: [
     { spec: 'FIPS PUB 199: Standards for Security Categorization of Federal Information and Information Systems, 2004', note: 'the three security objectives with their definitions from 44 U.S.C. 3542' },
     { spec: 'NIST Computer Security Resource Center: Glossary', url: 'https://csrc.nist.gov/glossary/term/information_security', note: 'information security, confidentiality, integrity, availability' },

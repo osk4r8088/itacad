@@ -116,6 +116,17 @@ export const TOOLS: HubEntry[] = [
     component: lazy(() => import('./firewall/FirewallTool')),
   },
   {
+    id: 'congestion',
+    purpose: 'understand',
+    title: 'TCP congestion control',
+    summary: 'The congestion window over round trips: slow start, congestion avoidance, fast recovery after a loss, a timeout, and the sawtooth they make.',
+    status: 'ready',
+    level: 3,
+    prereqs: [{ protocol: 'tcp' }, { topic: 'bandwidth-latency' }],
+    issue: 163,
+    component: lazy(() => import('./congestion/CongestionTool')),
+  },
+  {
     id: 'vlsm',
     purpose: 'use',
     title: 'VLSM subnet planner',

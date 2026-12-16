@@ -32,6 +32,10 @@ export const firewalls: Topic = {
           kind: 'text',
           text: 'Order matters. A broad rule placed early shadows every narrower rule below it: if a rule "accept any to 192.0.2.80" stood first, the SSH rule would never decide anything, and SSH would be open to the world. A good rule set starts with the most specific rules, ends with a default deny, and allows only what is needed.',
         },
+        {
+          kind: 'note',
+          text: 'The firewall rule evaluator in Explore and understand runs packets through a rule set like this one, step by step, and lets you reorder the rules.',
+        },
       ],
     },
     {
@@ -125,7 +129,7 @@ export const firewalls: Topic = {
     { term: 'Egress filtering', definition: 'Filtering traffic that leaves a network or host, to limit what compromised systems can reach.' },
     { term: 'Web application firewall (WAF)', definition: 'A firewall that inspects HTTP requests to a web application and blocks known attack patterns.' },
   ],
-  related: [{ topic: 'network-devices' }, { topic: 'least-privilege' }, { topic: 'sockets' }, { topic: 'private-addresses' }, { protocol: 'vlan' }, { protocol: 'icmp' }, { entry: 'ports' }],
+  related: [{ entry: 'firewall' }, { topic: 'network-devices' }, { topic: 'least-privilege' }, { topic: 'sockets' }, { topic: 'private-addresses' }, { protocol: 'vlan' }, { protocol: 'icmp' }, { entry: 'ports' }],
   sources: [
     { ...NIST_FW, section: 'Section 2.1 (packet filtering, stateful inspection, application firewalls)' },
     { ...NIST_FW, section: 'Section 3 (firewall placement, DMZ and network architecture)' },

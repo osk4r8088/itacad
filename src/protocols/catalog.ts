@@ -34,6 +34,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'udp' }, { protocol: 'arp' }],
     load: () => import('./exchanges/dhcp').then((m) => m.dhcpExchange),
+    de: () => import('./exchanges/de/dhcp').then((m) => m.de),
   },
   {
     id: 'dns',
@@ -53,6 +54,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'udp' }],
     load: () => import('./exchanges/ntp').then((m) => m.ntpExchange),
+    de: () => import('./exchanges/de/ntp').then((m) => m.de),
   },
   {
     id: 'http1',
@@ -72,6 +74,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'http1' }, { protocol: 'tls' }],
     load: () => import('./exchanges/http2').then((m) => m.http2Exchange),
+    de: () => import('./exchanges/de/http2').then((m) => m.de),
   },
   {
     id: 'http3',
@@ -81,6 +84,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'http2' }, { protocol: 'udp' }],
     load: () => import('./exchanges/http3').then((m) => m.http3Exchange),
+    de: () => import('./exchanges/de/http3').then((m) => m.de),
   },
   {
     id: 'smtp',
@@ -110,6 +114,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'tcp' }],
     load: () => import('./exchanges/ftp').then((m) => m.ftpExchange),
+    de: () => import('./exchanges/de/ftp').then((m) => m.de),
   },
   {
     id: 'websocket',
@@ -129,6 +134,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'tcp' }],
     load: () => import('./exchanges/tls').then((m) => m.tlsExchange),
+    de: () => import('./exchanges/de/tls').then((m) => m.de),
   },
   {
     id: 'ssh',
@@ -138,6 +144,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'tcp' }],
     load: () => import('./exchanges/ssh').then((m) => m.sshExchange),
+    de: () => import('./exchanges/de/ssh').then((m) => m.de),
   },
   {
     id: 'wireguard',
@@ -186,6 +193,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'ipv4' }, { protocol: 'icmp' }],
     load: () => import('./exchanges/ipv6').then((m) => m.ipv6Exchange),
+    de: () => import('./exchanges/de/ipv6').then((m) => m.de),
   },
   {
     id: 'nat',
@@ -195,6 +203,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ protocol: 'ipv4' }, { protocol: 'tcp' }],
     load: () => import('./exchanges/nat').then((m) => m.natExchange),
+    de: () => import('./exchanges/de/nat').then((m) => m.de),
   },
   {
     id: 'ospf',
@@ -204,6 +213,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'ipv4' }, { topic: 'network-devices' }],
     load: () => import('./exchanges/ospf').then((m) => m.ospfExchange),
+    de: () => import('./exchanges/de/ospf').then((m) => m.de),
   },
   {
     id: 'icmp',
@@ -223,6 +233,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 2,
     prereqs: [{ topic: 'network-devices' }],
     load: () => import('./exchanges/vlan').then((m) => m.vlanExchange),
+    de: () => import('./exchanges/de/vlan').then((m) => m.de),
   },
   {
     id: 'stp',
@@ -232,6 +243,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'vlan' }],
     load: () => import('./exchanges/stp').then((m) => m.stpExchange),
+    de: () => import('./exchanges/de/stp').then((m) => m.de),
   },
   {
     id: 'arp',

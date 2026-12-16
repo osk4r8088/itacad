@@ -127,6 +127,17 @@ export const TOOLS: HubEntry[] = [
     component: lazy(() => import('./congestion/CongestionTool')),
   },
   {
+    id: 'mtu',
+    purpose: 'understand',
+    title: 'MTU and fragmentation',
+    summary: 'One packet across links with different MTUs: IPv4 fragments with their offsets, or Path MTU Discovery with ICMP, and the black hole when ICMP is blocked.',
+    status: 'ready',
+    level: 3,
+    prereqs: [{ protocol: 'ipv4' }, { protocol: 'icmp' }],
+    issue: 162,
+    component: lazy(() => import('./mtu/MtuTool')),
+  },
+  {
     id: 'vlsm',
     purpose: 'use',
     title: 'VLSM subnet planner',

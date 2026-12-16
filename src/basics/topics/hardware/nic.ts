@@ -114,7 +114,7 @@ export const nic: Topic = {
     { term: 'Receive side scaling (RSS)', definition: 'Spreading received connections over several receive queues and CPU cores by a hash of addresses and ports.' },
     { term: 'Auto-negotiation', definition: 'The exchange in which both ends of an Ethernet link agree on speed and duplex mode.' },
   ],
-  related: [{ protocol: 'arp' }, { protocol: 'vlan' }, { topic: 'network-devices' }, { entry: 'decoder' }, { entry: 'ipv6' }],
+  related: [{ entry: 'mtu' }, { protocol: 'arp' }, { protocol: 'vlan' }, { topic: 'network-devices' }, { entry: 'decoder' }, { entry: 'ipv6' }],
   sources: [
     { spec: 'IEEE 802-2014, Overview and Architecture', section: 'Clause 8 (MAC address structure, I/G and U/L bits)' },
     { spec: 'IEEE 802.3-2022, Ethernet', section: 'Clause 3 (frame format, FCS) and Clause 28 (auto-negotiation for twisted pair)' },

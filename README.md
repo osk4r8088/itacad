@@ -66,6 +66,7 @@ Interactive models and references that show how something works inside. A sectio
 | Routing table lookup: longest prefix match of a destination against a small routing table, bit by bit, with routes that can be switched off to see which one takes over | ready |
 | Firewall rule evaluator: a packet against an ordered rule set, first match and default policy, rules that can be reordered and switched off, and the connection table of a stateful firewall | ready |
 | TCP congestion control: the congestion window over round trips with slow start, congestion avoidance, fast recovery and timeouts, for a path of adjustable size | ready |
+| MTU and fragmentation: one packet across three links with different MTUs, IPv4 fragments with offsets and flags, or Path MTU Discovery with ICMP and the black hole when ICMP is filtered | ready |
 | Well-known ports: searchable reference of common ports with transport, purpose and source, plus the port ranges | ready |
 
 ### Learn
@@ -152,6 +153,7 @@ src/tools/
   bandwidth/              bandwidth calculator
   raid/                   RAID visualizer
   congestion/             TCP congestion control model (Reno, one step per round trip)
+  mtu/                    MTU and fragmentation model
   routing/                routing table lookup (longest prefix match, reuses the subnet logic)
   firewall/               firewall rule evaluator
 src/learn/

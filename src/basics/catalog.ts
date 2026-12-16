@@ -418,6 +418,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/data/serialization').then((m) => m.serialization),
   },
   {
+    id: 'time',
+    category: 'data',
+    title: 'Time on computers',
+    summary: 'Unix time and the year 2038, UTC and leap seconds, time zones and daylight saving, clock drift, and what breaks when the clock is wrong.',
+    level: 2,
+    prereqs: [{ topic: 'number-systems' }],
+    status: 'ready',
+    load: () => import('./topics/data/time').then((m) => m.time),
+  },
+  {
     id: 'compiler',
     category: 'software',
     title: 'Compiler',

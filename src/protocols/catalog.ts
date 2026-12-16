@@ -154,6 +154,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'udp' }, { protocol: 'icmp' }],
     load: () => import('./exchanges/wireguard').then((m) => m.wireguardExchange),
+    de: () => import('./exchanges/de/wireguard').then((m) => m.de),
   },
   {
     id: 'tcp',

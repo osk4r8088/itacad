@@ -517,6 +517,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/software/ci-cd').then((m) => m.ciCd),
   },
   {
+    id: 'apis-rest',
+    category: 'software',
+    title: 'APIs and REST',
+    summary: 'Interfaces between programs; resources and HTTP methods, safe and idempotent requests, status codes and when to retry.',
+    level: 2,
+    prereqs: [{ protocol: 'http1' }, { topic: 'serialization' }],
+    status: 'ready',
+    load: () => import('./topics/software/apis-rest').then((m) => m.apisRest),
+  },
+  {
     id: 'service-models',
     category: 'cloud',
     title: 'Cloud service models',

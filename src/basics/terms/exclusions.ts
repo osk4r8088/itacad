@@ -103,4 +103,6 @@ export const EXCLUDED_IN: Record<string, string[]> = {
   Commit: ['transactions', 'sql-basics', 'protocols/*', 'learn/*'],
   // The CPU socket on a mainboard and the wall socket, not a network socket.
   Socket: ['cpu', 'mainboard', 'server', 'power'],
+  // A WireGuard peer following a new outer address, not a Wi-Fi device changing access points.
+  Roaming: ['protocols/wireguard'],
 };

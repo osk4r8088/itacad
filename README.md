@@ -63,6 +63,7 @@ Interactive models and references that show how something works inside. A sectio
 | TCP state machine: the RFC 9293 state diagram, walked through event by event, with scenarios and links into the TCP exchange | ready |
 | DNS record explorer: 15 record types with their fields and wire format, an example zone with mail, DNSSEC and reverse DNS, common mistakes | ready |
 | RAID visualizer: layouts of RAID 0, 1, 5, 6 and 10, failing disks, parity and Reed-Solomon reconstruction bit by bit, rebuild risk | ready |
+| Routing table lookup: longest prefix match of a destination against a small routing table, bit by bit, with routes that can be switched off to see which one takes over | ready |
 | Well-known ports: searchable reference of common ports with transport, purpose and source, plus the port ranges | ready |
 
 ### Learn
@@ -148,6 +149,7 @@ src/tools/
   vlsm/                   VLSM subnet planner (reuses the subnet logic)
   bandwidth/              bandwidth calculator
   raid/                   RAID visualizer
+  routing/                routing table lookup (longest prefix match, reuses the subnet logic)
 src/learn/
   registry.ts             all lessons
   layers/                 OSI and TCP/IP overview: layer facts in data.ts, the page in LayersPage.tsx

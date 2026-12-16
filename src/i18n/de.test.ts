@@ -24,6 +24,7 @@ import { EXAMPLES as LZ77_EXAMPLES } from '../basics/figures/lz77';
 import { PRESETS as BYTE_PRESETS } from '../basics/figures/bits';
 import { PAGE_TABLES, presets as pagingPresets } from '../basics/figures/paging';
 import { METHODS as CHECK_METHODS, PRESETS as CHECK_PRESETS } from '../basics/figures/error-detection';
+import { EXAMPLES as ROUTING_EXAMPLES, ROUTES } from '../tools/routing/logic';
 
 const sources = import.meta.glob(['../**/*.{ts,tsx}', '!../**/*.test.ts', '!./de.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
@@ -69,6 +70,8 @@ const dataKeys = [
   ...CATEGORIES,
   ...Object.values(RANGES).flatMap((r) => [r.name, r.span, r.about]),
   ...DNS_GROUPS,
+  ...ROUTING_EXAMPLES.map((e) => e.label),
+  ...ROUTES.map((r) => r.about),
 ];
 
 describe('German UI strings', () => {

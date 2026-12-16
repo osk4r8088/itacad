@@ -94,6 +94,17 @@ export const TOOLS: HubEntry[] = [
     component: lazy(() => import('./raid/RaidTool')),
   },
   {
+    id: 'routing',
+    purpose: 'understand',
+    title: 'Routing table lookup',
+    summary: 'Longest prefix match, bit by bit: which route a router picks for a destination, and which takes over when one is gone.',
+    status: 'ready',
+    level: 2,
+    prereqs: [{ topic: 'local-delivery' }],
+    issue: 160,
+    component: lazy(() => import('./routing/RoutingTool')),
+  },
+  {
     id: 'vlsm',
     purpose: 'use',
     title: 'VLSM subnet planner',

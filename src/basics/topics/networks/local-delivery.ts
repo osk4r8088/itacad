@@ -117,7 +117,7 @@ export const localDelivery: Topic = {
     { term: 'Default route', definition: 'The route 0.0.0.0/0 (or ::/0), which matches every destination and is used when no more specific route does.' },
     { term: 'Directly connected network', definition: 'A network a host or router has an interface in, so it delivers to it without another router.' },
   ],
-  related: [{ topic: 'addresses' }, { topic: 'network-devices' }, { protocol: 'arp' }, { protocol: 'dhcp' }, { protocol: 'ipv4' }, { entry: 'subnet' }, { entry: 'url-to-page' }],
+  related: [{ topic: 'addresses' }, { topic: 'network-devices' }, { entry: 'routing' }, { protocol: 'arp' }, { protocol: 'dhcp' }, { protocol: 'ipv4' }, { entry: 'subnet' }, { entry: 'url-to-page' }],
   sources: [
     { rfc: 1122, section: '3.3.1.1', note: 'the local or remote decision' },
     { rfc: 1122, section: '3.3.1.2', note: 'choosing a gateway' },

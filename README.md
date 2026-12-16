@@ -64,6 +64,7 @@ Interactive models and references that show how something works inside. A sectio
 | DNS record explorer: 15 record types with their fields and wire format, an example zone with mail, DNSSEC and reverse DNS, common mistakes | ready |
 | RAID visualizer: layouts of RAID 0, 1, 5, 6 and 10, failing disks, parity and Reed-Solomon reconstruction bit by bit, rebuild risk | ready |
 | Routing table lookup: longest prefix match of a destination against a small routing table, bit by bit, with routes that can be switched off to see which one takes over | ready |
+| MTU and fragmentation: one packet across three links with different MTUs, IPv4 fragments with offsets and flags, or Path MTU Discovery with ICMP and the black hole when ICMP is filtered | ready |
 | Well-known ports: searchable reference of common ports with transport, purpose and source, plus the port ranges | ready |
 
 ### Learn
@@ -149,6 +150,7 @@ src/tools/
   vlsm/                   VLSM subnet planner (reuses the subnet logic)
   bandwidth/              bandwidth calculator
   raid/                   RAID visualizer
+  mtu/                    MTU and fragmentation model
   routing/                routing table lookup (longest prefix match, reuses the subnet logic)
 src/learn/
   registry.ts             all lessons

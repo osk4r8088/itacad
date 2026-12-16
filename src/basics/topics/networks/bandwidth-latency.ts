@@ -116,7 +116,7 @@ export const bandwidthLatency: Topic = {
     { term: 'Packet loss', definition: 'The share of packets that are sent but never arrive, for example because a full queue drops them.' },
     { term: 'Bandwidth-delay product', definition: 'Bandwidth times round-trip time: the amount of data that must be in flight to keep a link full.' },
   ],
-  related: [{ entry: 'bandwidth' }, { topic: 'data-units' }, { topic: 'network-types' }, { protocol: 'tcp' }, { protocol: 'icmp' }, { protocol: 'http3' }],
+  related: [{ entry: 'bandwidth' }, { entry: 'mtu' }, { topic: 'data-units' }, { topic: 'network-types' }, { protocol: 'tcp' }, { protocol: 'icmp' }, { protocol: 'http3' }],
   sources: [
     { rfc: 2681, note: 'round-trip delay metric' },
     { rfc: 7679, note: 'one-way delay metric' },

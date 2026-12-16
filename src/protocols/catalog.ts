@@ -138,6 +138,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'tcp' }],
     load: () => import('./exchanges/ssh').then((m) => m.sshExchange),
+    de: () => import('./exchanges/de/ssh').then((m) => m.de),
   },
   {
     id: 'wireguard',
@@ -206,6 +207,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'ipv4' }, { topic: 'network-devices' }],
     load: () => import('./exchanges/ospf').then((m) => m.ospfExchange),
+    de: () => import('./exchanges/de/ospf').then((m) => m.de),
   },
   {
     id: 'icmp',
@@ -235,6 +237,7 @@ export const CATALOG: CatalogEntry[] = [
     level: 3,
     prereqs: [{ protocol: 'vlan' }],
     load: () => import('./exchanges/stp').then((m) => m.stpExchange),
+    de: () => import('./exchanges/de/stp').then((m) => m.de),
   },
   {
     id: 'arp',

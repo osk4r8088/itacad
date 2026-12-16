@@ -497,6 +497,16 @@ export const TOPICS: TopicEntry[] = [
     load: () => import('./topics/software/testing').then((m) => m.testing),
   },
   {
+    id: 'concurrency',
+    category: 'software',
+    title: 'Concurrency and race conditions',
+    summary: 'Concurrent and parallel, lost updates and check-then-act, locks and atomic operations, and how deadlocks form and are prevented.',
+    level: 2,
+    prereqs: [{ topic: 'processes' }],
+    status: 'ready',
+    load: () => import('./topics/software/concurrency').then((m) => m.concurrency),
+  },
+  {
     id: 'ci-cd',
     category: 'software',
     title: 'CI/CD',
@@ -603,6 +613,16 @@ export const TOPICS: TopicEntry[] = [
     prereqs: [{ topic: 'hashing-encryption' }],
     status: 'ready',
     load: () => import('./topics/security/symmetric-asymmetric').then((m) => m.symmetricAsymmetric),
+  },
+  {
+    id: 'mfa-passkeys',
+    category: 'security',
+    title: 'Multi-factor authentication and passkeys',
+    summary: 'One-time codes, push approvals and passkeys: how each works, which attacks it stops, and why recovery is the weak spot.',
+    level: 2,
+    prereqs: [{ topic: 'authn-authz' }, { topic: 'symmetric-asymmetric' }],
+    status: 'ready',
+    load: () => import('./topics/security/mfa-passkeys').then((m) => m.mfaPasskeys),
   },
   {
     id: 'certificates-pki',

@@ -1689,6 +1689,62 @@ a.card.planned:hover {
 .firewall-verdict.is-reject strong {
   color: var(--bad);
 }
+.mtu-tool select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.mtu-blocked {
+  grid-column: 1 / -1;
+}
+.mtu-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.mtu-path li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mtu-node {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  font-weight: 600;
+}
+.mtu-link {
+  padding: 0.1rem 0.5rem;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.mtu-link.is-bottleneck {
+  border-bottom-color: var(--focus);
+  color: var(--text);
+}
+.mtu-frags {
+  margin-top: 0.8rem;
+}
+.mtu-frags caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.3rem;
+}
+.mtu-frags th {
+  width: auto;
+}
+.mtu-attempts li {
+  margin-bottom: 0.4rem;
+}
 .legend .bit {
   margin: 0 0.3rem 0 0.75rem;
   border: 1px solid var(--border);

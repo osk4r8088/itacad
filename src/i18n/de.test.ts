@@ -25,6 +25,7 @@ import { PRESETS as BYTE_PRESETS } from '../basics/figures/bits';
 import { PAGE_TABLES, presets as pagingPresets } from '../basics/figures/paging';
 import { ACTION_LABEL, CHECK_LABEL, EXAMPLES as FIREWALL_EXAMPLES, RULES as FIREWALL_RULES } from '../tools/firewall/logic';
 import { PHASE_LABEL } from '../tools/congestion/logic';
+import { MODE_LABEL, MTU_NOTE } from '../tools/mtu/logic';
 import { METHODS as CHECK_METHODS, PRESETS as CHECK_PRESETS } from '../basics/figures/error-detection';
 import { EXAMPLES as ROUTING_EXAMPLES, ROUTES } from '../tools/routing/logic';
 
@@ -73,6 +74,8 @@ const dataKeys = [
   ...Object.values(RANGES).flatMap((r) => [r.name, r.span, r.about]),
   ...DNS_GROUPS,
   ...Object.values(PHASE_LABEL),
+  ...Object.values(MODE_LABEL),
+  ...Object.values(MTU_NOTE),
   ...ROUTING_EXAMPLES.map((e) => e.label),
   ...ROUTES.map((r) => r.about),
   ...Object.values(ACTION_LABEL),

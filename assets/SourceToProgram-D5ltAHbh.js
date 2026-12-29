@@ -1,0 +1,18 @@
+import{I as e,h as t,z as n}from"./index-BkzGzgAe.js";var r=n(),i=t(),a=[{id:`source`,title:`Source code`,tool:`Editor`,code:`int square(int x) { return x * x; }`,about:`Text for people. To the machine this is a row of characters without meaning; main.c, which calls square(7), is a second file.`},{id:`tokens`,title:`Tokens`,tool:`Compiler: lexical analysis`,code:`int  square  (  int  x  )  {  return  x  *  x  ;  }`,about:`The characters are grouped into the smallest meaningful units: keywords (int, return), names (square, x), operators and punctuation. Spaces and comments are gone.`},{id:`tree`,title:`Syntax tree`,tool:`Compiler: syntax and semantic analysis`,code:`function square: int
+  parameter x: int
+  body
+    return
+      multiply: int
+        x
+        x`,about:`The grammar of the language turns the tokens into a tree that shows what belongs to what. Then meaning is checked: x is declared, int times int gives int, and that matches the return type.`},{id:`asm`,title:`Assembly code`,tool:`Compiler: optimization and code generation`,code:`square:
+    imul  edi, edi    ; x * x, the argument arrives in edi
+    mov   eax, edi    ; the result is returned in eax
+    ret`,about:`The tree becomes instructions of one processor family, here x86-64. Where arguments arrive and results go is fixed by the calling convention of the system. (The build also emits a marker instruction, endbr64, at the start of each function; it is left out here.)`},{id:`object`,title:`Object file`,tool:`Assembler`,code:`square.o   .text:  0f af ff  89 f8  c3
+           symbols: square  defined
+
+main.o     .text:  ... bf 07 00 00 00  e8 00 00 00 00 ...
+           symbols: main  defined;  square, printf  undefined
+           relocation: fill in the address of square after e8`,about:`Each instruction is now bytes: 0f af ff is the multiplication. Each source file gives one object file. main.o calls square with the instruction e8, but does not know where square will be, so the four address bytes are zero and a relocation entry marks the spot.`},{id:`linked`,title:`Linked program`,tool:`Linker`,code:`401136 <main>:    ... bf 07 00 00 00   mov  edi, 7
+401143:               e8 22 00 00 00   call 40116a <square>
+401148:               ...
+40116a <square>:      0f af ff  89 f8  c3`,about:`The linker places both pieces in one file, gives everything an address and patches the call: square is 0x22 bytes after the instruction that follows the call (0x401148 + 0x22 = 0x40116a). printf stays a reference to a shared library, which the dynamic linker resolves when the program starts.`}];function o(){let[t,n]=r.useState(0),o=a[t];return i.jsxs(`div`,{className:`stp-figure`,children:[i.jsx(`ol`,{className:`stp-steps`,children:a.map((r,a)=>i.jsx(`li`,{children:i.jsxs(`button`,{type:`button`,className:`stp-step${a===t?` is-selected`:``}`,"aria-current":a===t?`step`:void 0,onClick:()=>n(a),children:[i.jsx(`span`,{className:`stp-number`,children:a+1}),` `,e(r.title)]})},r.id))}),i.jsxs(`div`,{className:`stp-stage`,"aria-live":`polite`,children:[i.jsxs(`p`,{className:`stp-tool`,children:[e(`Step {n} of {count}, produced by:`,{n:t+1,count:a.length}),` `,e(o.tool)]}),i.jsx(`pre`,{className:`stp-code`,children:i.jsx(`code`,{children:o.code})}),i.jsx(`p`,{className:`stp-about`,children:o.about})]}),i.jsxs(`div`,{className:`stp-nav`,children:[i.jsx(`button`,{type:`button`,className:`stp-button`,disabled:t===0,onClick:()=>n(t-1),children:e(`Back`)}),i.jsx(`button`,{type:`button`,className:`stp-button`,disabled:t===a.length-1,onClick:()=>n(t+1),children:e(`Next`)})]})]})}export{a as STAGES,o as default};
